@@ -7,6 +7,18 @@ A retrieval-augmented generation (RAG) system that compares the FY2025-26 annual
 - **R1, comparison chart.** Revenue, revenue growth, operating margin, employees and voluntary attrition for the three companies. Every bar carries the report page it came from, and a script proves each value is on that page.
 - **R2, grounded Q&A.** Ask a question in plain English. The answer cites company, report and page, or says **"Not found in the reports."**
 
+![Dashboard](docs/screenshots/redesign_dash.png)
+
+## Documentation
+
+| | |
+|---|---|
+| 📘 [Project documentation](docs/PROJECT_DOCUMENTATION.md) | Problem statement, objectives, requirements, architecture, evaluation criteria, roadmap, learning resources, student guidelines |
+| 🚀 [User guide](docs/USER_GUIDE.md) | Install, run and use every tab, with screenshots and a demo script |
+| 🛠️ [Developer guide](docs/DEVELOPER_GUIDE.md) | Code layout, module reference, how to add a company or a metric, testing |
+| 🩺 [Troubleshooting and FAQ](docs/TROUBLESHOOTING.md) | Common errors and their fixes |
+| 🤝 [Contributing](CONTRIBUTING.md) · 📜 [Changelog](CHANGELOG.md) | How to propose changes; what changed in each iteration |
+
 ## Run steps
 
 Tested with Python 3.13 on macOS (Apple silicon) and Linux. Python 3.10 or newer is required.

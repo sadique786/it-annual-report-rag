@@ -193,9 +193,13 @@ def render_answer(a, compact=False):
                     unsafe_allow_html=True)
         return
     body = esc(a.text).replace("\n", "<br>")
+    seen, cites = set(), []
+    for c in a.citations:                      # one chip per page, even if two sentences cite it
+        if (c["company"], c["page"]) not in seen:
+            seen.add((c["company"], c["page"])); cites.append(c)
     chips = "".join(f"<span class='cite'>{dot(c['company'])}{esc(c['company'])} · p.{c['page']}"
                     + (f" <span style='color:{INK2}'>(printed {c['printed']})</span>" if c.get("printed") else "")
-                    + "</span>" for c in a.citations)
+                    + "</span>" for c in cites)
     st.markdown(f"<div class='answer'>{body}<div>{chips}</div></div>", unsafe_allow_html=True)
     if not compact:
         with st.expander("Show the quoted evidence"):
