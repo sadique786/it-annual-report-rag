@@ -1,0 +1,540 @@
+[
+ {
+  "q": "What was Vellora's revenue from operations in 2026?",
+  "company": "Vellora",
+  "gold_pages": [
+   7
+  ],
+  "expected": [
+   "4,812.6",
+   "4812.6"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Vellora's revenue from operations in 2025?",
+  "company": "Vellora",
+  "gold_pages": [
+   5
+  ],
+  "expected": [
+   "4,390.2",
+   "4390.2"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Vellora's revenue growth in 2026?",
+  "company": "Vellora",
+  "gold_pages": [
+   3
+  ],
+  "expected": [
+   "9.6"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Vellora's profit after tax in 2026?",
+  "company": "Vellora",
+  "gold_pages": [
+   7
+  ],
+  "expected": [
+   "318.9"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Vellora's profit after tax in 2025?",
+  "company": "Vellora",
+  "gold_pages": [
+   5
+  ],
+  "expected": [
+   "276.4"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Vellora's earnings per share in 2026?",
+  "company": "Vellora",
+  "gold_pages": [
+   5
+  ],
+  "expected": [
+   "21.26"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Vellora's earnings per share in 2025?",
+  "company": "Vellora",
+  "gold_pages": [
+   5
+  ],
+  "expected": [
+   "18.43"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Vellora's employees (year end) in 2026?",
+  "company": "Vellora",
+  "gold_pages": [
+   12
+  ],
+  "expected": [
+   "18,430",
+   "18430"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Vellora's employees (year end) in 2025?",
+  "company": "Vellora",
+  "gold_pages": [
+   12
+  ],
+  "expected": [
+   "17,910",
+   "17910"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Vellora's dividend per share in 2026?",
+  "company": "Vellora",
+  "gold_pages": [
+   10
+  ],
+  "expected": [
+   "6.5"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Vellora's ebitda margin in 2026?",
+  "company": "Vellora",
+  "gold_pages": [
+   7
+  ],
+  "expected": [
+   "15"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Vellora's capacity utilisation in 2026?",
+  "company": "Vellora",
+  "gold_pages": [
+   6
+  ],
+  "expected": [
+   "86"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Vellora's capital expenditure in 2026?",
+  "company": "Vellora",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "410"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Vellora's exports (% of revenue) in 2026?",
+  "company": "Vellora",
+  "gold_pages": [
+   6
+  ],
+  "expected": [
+   "47"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's profit after tax in 2026?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   9
+  ],
+  "expected": [
+   "2,186.5",
+   "2186.5"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's profit after tax in 2025?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   9
+  ],
+  "expected": [
+   "1,842",
+   "1842"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's employees (year end) in 2026?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   7
+  ],
+  "expected": [
+   "24,650",
+   "24650"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's dividend per share in 2026?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   8
+  ],
+  "expected": [
+   "4.2"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's net interest margin in 2026?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   3
+  ],
+  "expected": [
+   "3.62"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's net interest margin in 2025?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "3.48"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's gross npa ratio in 2026?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   5
+  ],
+  "expected": [
+   "2.14"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's gross npa ratio in 2025?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "2.48"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's net npa ratio in 2026?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   5
+  ],
+  "expected": [
+   "0.61"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's net npa ratio in 2025?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "0.77"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's casa ratio in 2026?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "38.4"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's casa ratio in 2025?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "36.9"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's capital adequacy ratio in 2026?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   8
+  ],
+  "expected": [
+   "16.9"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's capital adequacy ratio in 2025?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "16.2"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Zenara's revenue from operations in 2025?",
+  "company": "Zenara",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "1,284.6",
+   "1284.6"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Zenara's revenue from operations in 2024?",
+  "company": "Zenara",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "1,176.2",
+   "1176.2"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Zenara's revenue growth in 2025?",
+  "company": "Zenara",
+  "gold_pages": [
+   3
+  ],
+  "expected": [
+   "9.2"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Zenara's profit after tax in 2025?",
+  "company": "Zenara",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "171.3"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Zenara's profit after tax in 2024?",
+  "company": "Zenara",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "149.8"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Zenara's employees (year end) in 2025?",
+  "company": "Zenara",
+  "gold_pages": [
+   7
+  ],
+  "expected": [
+   "9,870",
+   "9870"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Zenara's dividend per share in 2025?",
+  "company": "Zenara",
+  "gold_pages": [
+   8
+  ],
+  "expected": [
+   "0.12"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Zenara's r&d spend in 2025?",
+  "company": "Zenara",
+  "gold_pages": [
+   5
+  ],
+  "expected": [
+   "98.7"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Zenara's r&d spend in 2024?",
+  "company": "Zenara",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "90.1"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Zenara's r&d as % of revenue in 2025?",
+  "company": "Zenara",
+  "gold_pages": [
+   5
+  ],
+  "expected": [
+   "7.7"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Zenara's anda filings (us generics) in 2025?",
+  "company": "Zenara",
+  "gold_pages": [
+   6
+  ],
+  "expected": [
+   "23"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Zenara's ebitda margin in 2025?",
+  "company": "Zenara",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "22.4"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Zenara's ebitda margin in 2024?",
+  "company": "Zenara",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "21.3"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Vellora's revenue in 2014?",
+  "company": "Vellora",
+  "answerable": false,
+  "split": "generated"
+ },
+ {
+  "q": "What will Vellora's profit be in 2030?",
+  "company": "Vellora",
+  "answerable": false,
+  "split": "generated"
+ },
+ {
+  "q": "What was Tamarind Coast Bank's revenue in 2014?",
+  "company": "Tamarind Coast Bank",
+  "answerable": false,
+  "split": "generated"
+ },
+ {
+  "q": "What will Tamarind Coast Bank's profit be in 2030?",
+  "company": "Tamarind Coast Bank",
+  "answerable": false,
+  "split": "generated"
+ },
+ {
+  "q": "What was Zenara's revenue in 2014?",
+  "company": "Zenara",
+  "answerable": false,
+  "split": "generated"
+ },
+ {
+  "q": "What will Zenara's profit be in 2030?",
+  "company": "Zenara",
+  "answerable": false,
+  "split": "generated"
+ }
+]

@@ -8,3 +8,5 @@ __pycache__/
 data/trials/
 data/corpora/*/index/
 data/corpora/*/reports/
+corpus/my_reports.yaml
+data/corpora/my_reports/

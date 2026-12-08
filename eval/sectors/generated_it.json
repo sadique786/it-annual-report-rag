@@ -1,0 +1,710 @@
+[
+ {
+  "q": "What was TCS's revenue from operations in 2026?",
+  "company": "TCS",
+  "gold_pages": [
+   37
+  ],
+  "expected": [
+   "2,67,021",
+   "267,021",
+   "267021"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Infosys's revenue from operations in 2026?",
+  "company": "Infosys",
+  "gold_pages": [
+   78
+  ],
+  "expected": [
+   "1,78,650",
+   "178,650",
+   "178650"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's revenue from operations in 2026?",
+  "company": "HCLTech",
+  "gold_pages": [
+   31
+  ],
+  "expected": [
+   "1,30,144",
+   "130,144",
+   "130144"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's revenue growth in 2026?",
+  "company": "TCS",
+  "gold_pages": [
+   37
+  ],
+  "expected": [
+   "4.6"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Infosys's revenue growth in 2026?",
+  "company": "Infosys",
+  "gold_pages": [
+   78
+  ],
+  "expected": [
+   "9.6"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's revenue growth in 2026?",
+  "company": "HCLTech",
+  "gold_pages": [
+   31
+  ],
+  "expected": [
+   "11.2"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's operating margin in 2026?",
+  "company": "TCS",
+  "gold_pages": [
+   9
+  ],
+  "expected": [
+   "25"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Infosys's operating margin in 2026?",
+  "company": "Infosys",
+  "gold_pages": [
+   82
+  ],
+  "expected": [
+   "20.3"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's operating margin in 2026?",
+  "company": "HCLTech",
+  "gold_pages": [
+   31
+  ],
+  "expected": [
+   "17.2"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's employees (year end) in 2026?",
+  "company": "TCS",
+  "gold_pages": [
+   24
+  ],
+  "expected": [
+   "5,84,519",
+   "584,519",
+   "584519"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Infosys's employees (year end) in 2026?",
+  "company": "Infosys",
+  "gold_pages": [
+   11
+  ],
+  "expected": [
+   "3,28,594",
+   "328,594",
+   "328594"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's employees (year end) in 2026?",
+  "company": "HCLTech",
+  "gold_pages": [
+   117
+  ],
+  "expected": [
+   "2,27,181",
+   "227,181",
+   "227181"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's voluntary attrition in 2026?",
+  "company": "TCS",
+  "gold_pages": [
+   56
+  ],
+  "expected": [
+   "13.7"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Infosys's voluntary attrition in 2026?",
+  "company": "Infosys",
+  "gold_pages": [
+   145
+  ],
+  "expected": [
+   "12.6"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's voluntary attrition in 2026?",
+  "company": "HCLTech",
+  "gold_pages": [
+   117
+  ],
+  "expected": [
+   "12.5"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's revenue growth in 2025?",
+  "company": "TCS",
+  "gold_pages": [
+   71
+  ],
+  "expected": [
+   "6"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's revenue growth in 2024?",
+  "company": "TCS",
+  "gold_pages": [
+   71
+  ],
+  "expected": [
+   "6.8"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's revenue growth in 2023?",
+  "company": "TCS",
+  "gold_pages": [
+   71
+  ],
+  "expected": [
+   "17.6"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's revenue growth in 2022?",
+  "company": "TCS",
+  "gold_pages": [
+   71
+  ],
+  "expected": [
+   "16.8"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's revenue growth in 2021?",
+  "company": "TCS",
+  "gold_pages": [
+   71
+  ],
+  "expected": [
+   "4.6"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's revenue growth in 2020?",
+  "company": "TCS",
+  "gold_pages": [
+   71
+  ],
+  "expected": [
+   "7.2"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's revenue growth in 2019?",
+  "company": "TCS",
+  "gold_pages": [
+   71
+  ],
+  "expected": [
+   "19"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's revenue growth in 2018?",
+  "company": "TCS",
+  "gold_pages": [
+   71
+  ],
+  "expected": [
+   "4.4"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's revenue growth in 2017?",
+  "company": "TCS",
+  "gold_pages": [
+   71
+  ],
+  "expected": [
+   "8.6"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's earnings per share in 2026?",
+  "company": "TCS",
+  "gold_pages": [
+   70
+  ],
+  "expected": [
+   "145.99"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's earnings per share in 2025?",
+  "company": "TCS",
+  "gold_pages": [
+   70
+  ],
+  "expected": [
+   "134.19"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's earnings per share in 2024?",
+  "company": "TCS",
+  "gold_pages": [
+   70
+  ],
+  "expected": [
+   "127.74"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's earnings per share in 2023?",
+  "company": "TCS",
+  "gold_pages": [
+   70
+  ],
+  "expected": [
+   "115.19"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's earnings per share in 2022?",
+  "company": "TCS",
+  "gold_pages": [
+   70
+  ],
+  "expected": [
+   "103.62"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's earnings per share in 2021?",
+  "company": "TCS",
+  "gold_pages": [
+   70
+  ],
+  "expected": [
+   "89.27"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's earnings per share in 2020?",
+  "company": "TCS",
+  "gold_pages": [
+   70
+  ],
+  "expected": [
+   "86.19"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's earnings per share in 2019?",
+  "company": "TCS",
+  "gold_pages": [
+   70
+  ],
+  "expected": [
+   "83.05"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's earnings per share in 2018?",
+  "company": "TCS",
+  "gold_pages": [
+   70
+  ],
+  "expected": [
+   "134.19"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's earnings per share in 2017?",
+  "company": "TCS",
+  "gold_pages": [
+   70
+  ],
+  "expected": [
+   "133.41"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's dividend per share in 2026?",
+  "company": "TCS",
+  "gold_pages": [
+   326
+  ],
+  "expected": [
+   "31"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's deal wins (tcv) in 2026?",
+  "company": "TCS",
+  "gold_pages": [
+   28
+  ],
+  "expected": [
+   "40.7"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Infosys's revenue from operations in 2025?",
+  "company": "Infosys",
+  "gold_pages": [
+   334
+  ],
+  "expected": [
+   "1,55,395",
+   "155,395",
+   "155395"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Infosys's profit after tax in 2026?",
+  "company": "Infosys",
+  "gold_pages": [
+   288
+  ],
+  "expected": [
+   "29,474",
+   "29474"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Infosys's profit after tax in 2025?",
+  "company": "Infosys",
+  "gold_pages": [
+   288
+  ],
+  "expected": [
+   "26,750",
+   "26750"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Infosys's earnings per share in 2026?",
+  "company": "Infosys",
+  "gold_pages": [
+   17
+  ],
+  "expected": [
+   "5"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Infosys's earnings per share in 2025?",
+  "company": "Infosys",
+  "gold_pages": [
+   345
+  ],
+  "expected": [
+   "64.5"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Infosys's dividend per share in 2026?",
+  "company": "Infosys",
+  "gold_pages": [
+   244
+  ],
+  "expected": [
+   "25"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Infosys's operating margin in 2025?",
+  "company": "Infosys",
+  "gold_pages": [
+   82
+  ],
+  "expected": [
+   "22.6"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was Infosys's deal wins (tcv) in 2026?",
+  "company": "Infosys",
+  "gold_pages": [
+   17
+  ],
+  "expected": [
+   "1,78,650",
+   "178,650",
+   "178650"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's revenue from operations in 2025?",
+  "company": "HCLTech",
+  "gold_pages": [
+   434
+  ],
+  "expected": [
+   "1,14,681",
+   "114,681",
+   "114681"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's revenue from operations in 2022?",
+  "company": "HCLTech",
+  "gold_pages": [
+   137
+  ],
+  "expected": [
+   "85,651",
+   "85651"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's profit after tax in 2022?",
+  "company": "HCLTech",
+  "gold_pages": [
+   137
+  ],
+  "expected": [
+   "13,523",
+   "13523"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's profit after tax in 2026?",
+  "company": "HCLTech",
+  "gold_pages": [
+   137
+  ],
+  "expected": [
+   "640"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's earnings per share in 2026?",
+  "company": "HCLTech",
+  "gold_pages": [
+   440
+  ],
+  "expected": [
+   "16,642",
+   "16642"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's earnings per share in 2025?",
+  "company": "HCLTech",
+  "gold_pages": [
+   440
+  ],
+  "expected": [
+   "17,390",
+   "17390"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's earnings per share in 2022?",
+  "company": "HCLTech",
+  "gold_pages": [
+   137
+  ],
+  "expected": [
+   "49.77"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's dividend per share in 2027?",
+  "company": "HCLTech",
+  "gold_pages": [
+   153
+  ],
+  "expected": [
+   "24"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's dividend per share in 2026?",
+  "company": "HCLTech",
+  "gold_pages": [
+   325
+  ],
+  "expected": [
+   "54"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's deal wins (tcv) in 2026?",
+  "company": "HCLTech",
+  "gold_pages": [
+   120
+  ],
+  "expected": [
+   "9.3"
+  ],
+  "answerable": true,
+  "split": "generated"
+ },
+ {
+  "q": "What was TCS's revenue in 2015?",
+  "company": "TCS",
+  "answerable": false,
+  "split": "generated"
+ },
+ {
+  "q": "What will TCS's profit be in 2030?",
+  "company": "TCS",
+  "answerable": false,
+  "split": "generated"
+ },
+ {
+  "q": "What was Infosys's revenue in 2015?",
+  "company": "Infosys",
+  "answerable": false,
+  "split": "generated"
+ },
+ {
+  "q": "What will Infosys's profit be in 2030?",
+  "company": "Infosys",
+  "answerable": false,
+  "split": "generated"
+ },
+ {
+  "q": "What was HCLTech's revenue in 2015?",
+  "company": "HCLTech",
+  "answerable": false,
+  "split": "generated"
+ },
+ {
+  "q": "What will HCLTech's profit be in 2030?",
+  "company": "HCLTech",
+  "answerable": false,
+  "split": "generated"
+ }
+]
