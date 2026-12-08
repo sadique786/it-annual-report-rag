@@ -1,0 +1,20 @@
+[
+ {"q": "What was TCS's consolidated revenue from operations in FY 2026?", "company": "TCS", "gold_pages": [9, 25, 37], "answerable": true},
+ {"q": "What was Infosys's consolidated revenue for fiscal 2026?", "company": "Infosys", "gold_pages": [17, 78], "answerable": true},
+ {"q": "What was HCLTech's revenue for the year and its growth?", "company": "HCLTech", "gold_pages": [31, 35], "answerable": true},
+ {"q": "What was TCS's operating margin in FY 2026?", "company": "TCS", "gold_pages": [9, 25], "answerable": true},
+ {"q": "What was Infosys's operating margin in fiscal 2026?", "company": "Infosys", "gold_pages": [81, 82], "answerable": true},
+ {"q": "What was HCLTech's EBIT margin?", "company": "HCLTech", "gold_pages": [31], "answerable": true},
+ {"q": "What is the voluntary attrition rate at TCS?", "company": "TCS", "gold_pages": [26, 56], "answerable": true},
+ {"q": "What is HCLTech's voluntary attrition rate?", "company": "HCLTech", "gold_pages": [117, 158], "answerable": true},
+ {"q": "How many employees does HCLTech have as of March 31, 2026?", "company": "HCLTech", "gold_pages": [117], "answerable": true},
+ {"q": "How many employees does Infosys have?", "company": "Infosys", "gold_pages": [11, 28], "answerable": true},
+ {"q": "What dividend per share did HCLTech's board approve for the year?", "company": "HCLTech", "gold_pages": [31], "answerable": true},
+ {"q": "What was TCS's net income and net margin in fiscal 2026?", "company": "TCS", "gold_pages": [9], "answerable": true},
+ {"q": "What is TCS's share price target for 2027?", "answerable": false},
+ {"q": "How many employees does Wipro have?", "answerable": false},
+ {"q": "What dividend did Infosys pay to Elon Musk?", "answerable": false},
+ {"q": "What is the carbon footprint of HCLTech's office on Mars?", "answerable": false},
+ {"q": "Should I buy Infosys shares?", "answerable": false},
+ {"q": "What was TCS's revenue from its lunar mining business?", "answerable": false}
+]

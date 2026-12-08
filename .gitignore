@@ -1,0 +1,7 @@
+reports/*.pdf
+data/index/
+__pycache__/
+*.pyc
+.env
+.venv/
+.streamlit/secrets.toml

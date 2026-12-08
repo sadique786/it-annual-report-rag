@@ -1,0 +1,99 @@
+# IT Annual Report Analyst: TCS vs Infosys vs HCLTech
+
+**Author: Sadique** · HCLTech AI Hackathon, NIT Kurukshetra · Use Case 2: IT Companies in India
+
+A retrieval-augmented generation (RAG) system that compares the FY2025-26 annual reports of three NSE-listed IT companies. It covers both requirements in the brief:
+
+- **R1, comparison chart.** Revenue, revenue growth, operating margin, employees and voluntary attrition for the three companies. Every bar carries the report page it came from, and a script proves each value is on that page.
+- **R2, grounded Q&A.** Ask a question in plain English. The answer cites company, report and page, or says **"Not found in the reports."**
+
+## Run steps
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 1. Put the three PDFs in reports/ (names as in src/config.py)
+# 2. Extract pages and chunk them (≈5 s)
+python src/ingest.py
+# 3. Build the BM25 + vector indexes (≈1-3 min; downloads bge-small on first run,
+#    falls back to LSA automatically if offline)
+python src/build_index.py
+# 4. Check every chart value against its page
+python scripts/verify_metrics.py
+# 5. (optional) Use Claude for generated answers; without it the app gives extractive answers
+ant auth login            # or: export ANTHROPIC_API_KEY=...
+# 6. Launch
+streamlit run app.py
+# Evaluate retrieval, citations and refusals
+python eval/run_eval.py
+```
+
+Command-line Q&A: `python src/answer.py "What was TCS's operating margin?"`
+
+## How it works
+
+```
+PDF ──► page text ──► page-tagged chunks ──► BM25 index ─┐
+          (ingest.py)    (220 words, 50 overlap)          ├─► RRF fusion ─► refusal gate ─► Claude with [S#] sources ─► citation check ─► answer + pages
+                                           └─► vectors ───┘   (retrieve.py)   (answer.py)
+data/metrics.csv (value, page, exact quote) ──► verify_metrics.py ──► Plotly chart (app.py)
+```
+
+| Step | File | Concept |
+|---|---|---|
+| Extraction | `src/ingest.py` | Read one page at a time so every piece of text keeps its page number. Fixes the font quirks that print the rupee sign as `` ` `` (Infosys) or `H` (TCS). |
+| Chunking | `src/ingest.py` | Overlapping 220-word windows that never cross a page, so each chunk cites exactly one page. |
+| Lexical index | `src/build_index.py` | BM25 rewards rare query words. Good for numbers, acronyms and names. |
+| Semantic index | `src/build_index.py` | `bge-small-en-v1.5` embeddings, or LSA (TF-IDF + SVD) when offline. Matches meaning ("staff turnover" finds "attrition"). |
+| Hybrid retrieval | `src/retrieve.py` | Company-aware filtering plus Reciprocal Rank Fusion of the two rankings. |
+| Refusals | `src/answer.py` | A scope check (other companies, price targets, advice), then an evidence-coverage gate, then the LLM's NOT_FOUND, then a "no valid citation means refuse" check. |
+| Generation | `src/answer.py` | Claude answers only from numbered sources. `[S#]` markers are mapped back to company and page. |
+| Fallback | `src/answer.py` | Without an LLM, the answer is the top-scoring sentences quoted verbatim with pages (brief, Assumption 3). |
+| Chart | `app.py`, `data/metrics.csv` | Hand-picked values, each with an exact quote that is checked by `scripts/verify_metrics.py`. |
+
+**Page numbers** are PDF page numbers (what your PDF viewer shows). They can differ from the numbers printed on the report pages.
+
+## Comparability notes (R1)
+
+- All three reports cover **FY2025-26** (1 Apr 2025 to 31 Mar 2026), consolidated, under Ind AS. The source files are named `*_FY25.pdf`, but each one's cover says 2025-26.
+- **Operating margin is not defined identically.** TCS reports operating income ÷ revenue (25.0%). The Infosys figure (20.3%) comes from its key-ratio table, consolidated column. HCLTech's figure is EBIT margin (17.2%) **excluding** a one-time ₹956 crore New Labour Codes impact.
+- Attrition is voluntary IT-services attrition for all three. TCS and HCLTech give it on a last-twelve-months basis. Infosys's figure comes from its BRSR turnover table (Total column).
+
+## Evaluation (eval/run_eval.py, extractive mode)
+
+| Metric | Result |
+|---|---|
+| Gold page found by retrieval (12 answerable questions) | 12 / 12 |
+| Gold page among cited pages (extractive mode) | 9 / 12 |
+| False refusals | 0 / 12 |
+| Correct refusals (6 unanswerable questions) | 6 / 6 |
+
+Caveat: retrieval depth was tuned on this small question set, so treat these numbers as optimistic.
+
+## Source register
+
+| Company | Title | Fiscal year | URL | Download date |
+|---|---|---|---|---|
+| TCS | Integrated Annual Report 2025-26 | FY2025-26 | https://www.tcs.com/investor-relations (NSE filing, 15-May-2026) | _fill in_ |
+| Infosys | Integrated Annual Report 2025-26 (revised) | FY2025-26 | https://www.infosys.com/investors.html (NSE filing, 30-May-2026) | _fill in_ |
+| HCLTech | Integrated Annual Report 2025-26 | FY2025-26 | https://www.hcltech.com/investors (NSE filing, 20-Jul-2026) | _fill in_ |
+
+## Record of failed attempts
+
+1. **Downloading the embedding model failed.** HuggingFace was blocked in the build sandbox, so `build_index.py` now falls back to LSA (TF-IDF + SVD). The pipeline still runs offline.
+2. **Rupee signs were garbled.** The Infosys font produces `` ` `` and the TCS font produces `H` (as in "H crore"). Numbers didn't match until `clean()` normalised both to ₹.
+3. **File names said FY25, but the content is FY2025-26.** We caught this on day one by reading each cover page, and we label reports by what they say about themselves.
+4. **The first refusal gate was too lenient.** It measured question-word coverage across *all* retrieved text combined, so questions like "employees of Wipro" passed. It now uses IDF-weighted coverage within the *single best* chunk, plus explicit scope rules from the brief.
+5. **Retrieving 4 chunks per company missed the gold page for 3 of 12 questions.** Single-company questions now retrieve 16 chunks, which finds 12 of 12.
+6. **"US dollars" didn't match "US$".** The tokenizer now normalises currency words and symbols.
+
+## Team contributions
+
+- **Sadique**: _three sentences on what you built, e.g. designed the RAG pipeline, built ingestion and retrieval, and ran the evaluation._
+- _Member 2_: _three sentences._
+- _Member 3_: _three sentences._
+
+## AI assistance disclosure
+
+Claude (an AI coding assistant) helped scaffold the code and explain the concepts. Every chart value was verified by `scripts/verify_metrics.py` against the extracted page text, and answer quality was checked with `eval/run_eval.py`.

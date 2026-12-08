@@ -1,0 +1,16 @@
+company,metric,value,unit,fiscal_year,page,quote,note
+TCS,Revenue from operations (consolidated),267021,INR crore,FY2025-26,37,"On a consolidated basis, the revenue from operations for FY 2026 was ₹2,67,021 crore",
+Infosys,Revenue from operations (consolidated),178650,INR crore,FY2025-26,78,"Our consolidated revenues in reported currency terms for fiscal 2026 is ₹1,78,650 crore",
+HCLTech,Revenue from operations (consolidated),130144,INR crore,FY2025-26,31,"Revenue for the year was ₹130,144 crores",
+TCS,Revenue growth (reported currency),4.6,%,FY2025-26,37,"higher by 4.6% over the previous year’s revenue from operations",
+Infosys,Revenue growth (reported currency),9.6,%,FY2025-26,78,"is ₹1,78,650 crore, a growth of 9.6%",
+HCLTech,Revenue growth (reported currency),11.2,%,FY2025-26,31,"a growth of 11.2% YoY",
+TCS,Operating margin,25.0,%,FY2025-26,9,"The Operating Income was ₹ 66,838 crore with an Operating Margin of 25.0%",Operating income / revenue
+Infosys,Operating margin,20.3,%,FY2025-26,82,"Operating margin (%)(5) 21.9 22.6 20.3 21.1",Consolidated column FY2026 (3rd value); first two are standalone
+HCLTech,Operating margin,17.2,%,FY2025-26,31,"EBIT* was at ₹22,397 crores, at 17.2% of revenue",EBIT margin excluding one-time New Labour Codes impact (₹956 crore) - definition differs
+TCS,Employees (year end),584519,people,FY2025-26,24,"Employees - 584,519",
+Infosys,Employees (year end),328594,people,FY2025-26,11,"3,28,594 Employees",
+HCLTech,Employees (year end),227181,people,FY2025-26,117,"As of March 31, 2026, our team comprises 227,181 employees",
+TCS,Voluntary attrition (IT services),13.7,%,FY2025-26,56,"voluntary IT services’ attrition at 13.7% for FY 2026",LTM
+Infosys,Voluntary attrition (IT services),12.6,%,FY2025-26,145,"Permanent employees 13.2 11.6 12.6",BRSR turnover table: Male / Female / Total; voluntary attrition for IT services
+HCLTech,Voluntary attrition (IT services),12.5,%,FY2025-26,117,"Our IT services voluntary attrition rate stands at 12.5%",LTM
