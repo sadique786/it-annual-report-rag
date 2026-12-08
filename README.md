@@ -9,13 +9,16 @@ A retrieval-augmented generation (RAG) system that compares the FY2025-26 annual
 
 ![Dashboard](docs/screenshots/redesign_dash.png)
 
+> **Generalised version.** The same pipeline also works for any companies, sectors and years. Corpus files list the reports. Sector packs cover IT, banking, pharma and manufacturing. Metrics are extracted automatically with proof, values are normalised for currency and fiscal year, and the app adds trends, peer groups and an upload tab. Start with the [generalisation guide](docs/GENERALISATION.md), or try it with `RAG_CORPUS=synthetic` (three fictional companies).
+
 ## Documentation
 
 | | |
 |---|---|
 | 📘 [Project documentation](docs/PROJECT_DOCUMENTATION.md) | Problem statement, objectives, requirements, architecture, evaluation criteria, roadmap, learning resources, student guidelines |
 | 🚀 [User guide](docs/USER_GUIDE.md) | Install, run and use every tab, with screenshots and a demo script |
-| 🛠️ [Developer guide](docs/DEVELOPER_GUIDE.md) | Code layout, module reference, how to add a company or a metric, testing |
+| 🌐 [Generalisation guide](docs/GENERALISATION.md) | Any company or sector: corpus files, sector packs, automatic metric extraction with proof, normalisation, FAISS and reranking, trends and upload, sector evaluation |
+| 🛠️ [Developer guide](docs/DEVELOPER_GUIDE.md) | Code layout, module reference, how to add a company, metric or sector, testing |
 | 🩺 [Troubleshooting and FAQ](docs/TROUBLESHOOTING.md) | Common errors and their fixes |
 | 🤝 [Contributing](CONTRIBUTING.md) · 📜 [Changelog](CHANGELOG.md) | How to propose changes; what changed in each iteration |
 
@@ -36,8 +39,9 @@ python src/ingest.py                 # without PDFs it just tells you to skip it
 # 3. Build the BM25 + vector indexes (≈1-3 min; downloads bge-small on first run,
 #    falls back to LSA automatically if offline)
 python src/build_index.py
-# 4. Check every chart value against its page
+# 4. Check every hand-verified chart value against its page, then extract the rest with proof
 python scripts/verify_metrics.py
+python src/extract_metrics.py        # writes data/metrics_auto.csv + data/metrics_review.csv
 # 5. (optional) Pick an answer engine; without one the app gives extractive answers
 #    a) Local LLM, fully offline (no key): install Ollama from https://ollama.com, then
 ollama pull qwen2.5:7b-instruct      # ~4.7 GB; or qwen2.5:3b-instruct (~1.9 GB) - the app
@@ -49,7 +53,12 @@ ant auth login            # or: export ANTHROPIC_API_KEY=...
 streamlit run app.py
 # Evaluate retrieval, citations and refusals
 python eval/run_eval.py            # add: ollama | claude | extractive, --split holdout
-pytest -q                          # 29 unit + integration tests
+pytest -q                          # 45 unit + integration tests
+
+# Another corpus (any command above works the same way), e.g. three fictional companies
+# in three sectors. OCR of scanned pages needs: brew install tesseract (or apt install tesseract-ocr)
+RAG_CORPUS=synthetic python src/ingest.py && RAG_CORPUS=synthetic python src/build_index.py
+RAG_CORPUS=synthetic python src/extract_metrics.py && RAG_CORPUS=synthetic streamlit run app.py
 ```
 
 Command-line Q&A: `RAG_LLM=ollama python src/answer.py "What was TCS's operating margin?"`
@@ -61,8 +70,11 @@ Command-line Q&A: `RAG_LLM=ollama python src/answer.py "What was TCS's operating
 | 📈 Dashboard | KPI tiles per company, five metrics side by side with the source page under every bar, and a derived revenue-per-employee chart that shows its formula and both source pages | Bonus |
 | 📊 Compare a metric | One metric, with the full traceability table (value, unit, FY, page, exact quote, definition notes) | R1 |
 | 💬 Ask the reports | Free-text question → answer with company, report and page citations, or "Not found in the reports." | R2 |
-| 🆚 Compare all three | Runs the same question once per company, so each column gets its own evidence, citations and refusal | Bonus |
-| Sidebar | Switch between Claude, a local LLM (Ollama) and extractive mode | Bonus |
+| 📉 Trends | Every period the reports disclose, on a true year axis | Bonus |
+| 🆚 Compare companies | Runs the same question once per company, so each column gets its own evidence, citations and refusal | Bonus |
+| 🧾 Metrics & review | Every chart value with how it was verified, plus rejected candidates and why | Bonus |
+| ➕ Add a report | Upload any annual report PDF; it is read, indexed and its metrics extracted with proof | Bonus |
+| Sidebar | Switch corpus, sector, peer group and highlighted company; switch between Claude, a local LLM (Ollama) and extractive mode | Bonus |
 
 ### Local LLM (Ollama)
 
@@ -142,6 +154,8 @@ _Replace the IR links with the exact PDF URLs you downloaded from, and fill in t
 9. **Paraphrases were refused, and dates were ignored (iteration 3 stress test).** "Staff turnover", "how much money did HCLTech make" and "who audits TCS" were refused, while "TCS revenue in 2019" got an unrelated quote. We added the thesaurus, consistent stemming ("approve" and "approved" had been stemmed differently, which broke one question), a years-in-scope rule and a sentence-level gate. False refusals on the test split fell from 6 to 0.
 10. **A stemming bug.** "approve" became `approve` but "approved" became `approv`, so the two never matched. The fix also drops a trailing "e". A unit test now guards it.
 11. **An external code review (iteration 4) found six gaps, all fixed with tests.** (a) A sentence with *no* citation could slip through if another sentence was cited; now every factual sentence needs its own citation. (b) "Compare Wipro and TCS" wasn't refused because TCS was also named. (c) The sidebar ignored `RAG_LLM`. (d) `ant auth login` profiles weren't detected. (e) A fresh clone failed at `ingest.py` because the PDFs aren't in git. (f) "money" had no synonym.
+12. **Generalising broke things we had tuned for three reports (generalised version).** A date like "2026-03-31" was parsed as the year 2003. Unit detection produced "INR croreore". Rebuilding tables as sentences mangled some prose lines and made short table rows win extractive answers. Greedy `.*` patterns in sector packs grabbed numbers from the wrong clause. Each now has a fix and a test: ISO dates are parsed first, scale words are matched whole, prose lines are left alone, table rows are down-weighted in extractive mode, and patterns are lazy and bounded.
+13. **The trends chart squashed every point into one year.** On a category axis, Plotly read a label positioned at "2026" as category number 2026. The chart now uses a numeric year axis, which also keeps uneven gaps (2022 to 2025) honest.
 
 ## Team contributions
 

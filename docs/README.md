@@ -6,6 +6,7 @@
 |---|---|---|
 | [Project documentation](PROJECT_DOCUMENTATION.md) | Judges, reviewers, students | Cover page, overview, problem statement, objectives, scope, deliverables, functional and technical requirements, architecture, evaluation criteria, learning resources, roadmap, risks, Appendix A (student and contributor guidelines), glossary, data dictionary, configuration, traceability matrix |
 | [User guide](USER_GUIDE.md) | Anyone running the app | Install, start, a tour of every tab with screenshots, tips for good questions, demo script |
+| [Generalisation guide](GENERALISATION.md) | Anyone comparing other companies or sectors | Corpus files, sector packs, automatic metric extraction with proof, normalisation, search at scale, new app tabs, sector evaluation, limitations |
 | [Developer guide](DEVELOPER_GUIDE.md) | People changing the code | Repository layout, module reference, common changes, testing, conventions, debugging |
 | [Troubleshooting and FAQ](TROUBLESHOOTING.md) | Anyone stuck | Common errors and fixes, frequently asked questions |
 | [Contributing](../CONTRIBUTING.md) | Contributors | Branches, pull-request checklist, code style |

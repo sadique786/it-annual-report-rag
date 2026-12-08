@@ -2,6 +2,17 @@
 
 All notable changes to **IT Annual Report Analyst** (author: Sadique). Each iteration is one commit on `main`.
 
+## Generalised version (branch `generalized`)
+- **Corpus files** (`corpus/*.yaml`, `RAG_CORPUS`) replace the hard-coded report list. Names, aliases, year ranges, refusal wording and colours follow from them.
+- **Sector packs** (`packs/*.yaml`) for IT, banking, pharma, manufacturing and common metrics, with each sector's synonyms and peer names.
+- **Automatic metric extraction with proof** (`src/extract_metrics.py`): a rule extractor plus an optional LLM extractor. A value is kept only if its quote is on the cited page and contains the number. Optional XBRL cross-check (`src/xbrl.py`). Failures go to a review list. Hand-verified rows win.
+- **Normalisation** (`src/normalize.py`): unit scales, currency conversion at a stated rate, and warnings for different fiscal-year ends, mixed consolidated and standalone figures, and definitions that vary.
+- **Ingestion:** generic currency-glyph detection, running header and footer removal, table rows rebuilt as sentences, OCR for scanned pages.
+- **Search:** scipy sparse BM25, a FAISS vector index with company, year and sector filters, and a cross-encoder or lexical reranker.
+- **App:** corpus switcher, sector and peer-group filters, highlight one company, Trends, Metrics & review and Add a report tabs, and small multiples above eight companies.
+- **Evaluation:** per-sector question sets, questions generated from verified metrics, and an extraction scorer. Two more synthetic reports: a bank with standalone figures, and a pharma company that reports in USD on a December year-end with a scanned page.
+- 45 tests. New guide: `docs/GENERALISATION.md`.
+
 ## Generalisation test
 - Synthetic annual report of a fictional textile company, with a 21-question answer key (`tests/fixtures/synthetic/`).
 - `scripts/try_report.py` runs the pipeline on any PDF in its own scratch folder.

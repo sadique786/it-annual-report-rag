@@ -204,6 +204,10 @@ def unit_label(unit):
         unit, unit)
 
 
+# Money is compared in the corpus's target currency: crore for rupees, million otherwise.
+_cur = config.CORPUS.get("target_currency", "INR")
+TARGET = dict(target_currency=_cur, target_scale="crore" if _cur == "INR" else "million", fx=config.CORPUS.get("fx"))
+
 TICK = {"curated": "✓ hand-verified", "verified+xbrl": "✓✓ quote + XBRL", "verified": "✓ quote on page"}
 
 corpus = st.session_state.corpus
@@ -315,7 +319,8 @@ def render_answer(a, compact=False):
 
 
 def warnings_card(unit, warns):
-    items = "".join(f"<div class='sub'>⚠️ {esc(w)}</div>" for w in warns) or \
+    # A note confirming an XBRL match is good news, not a caveat.
+    items = "".join(f"<div class='sub'>{'✓' if 'matches XBRL' in w else '⚠️'} {esc(w)}</div>" for w in warns) or \
         "<div class='sub'>✓ Same unit, fiscal-year end and basis for every company shown.</div>"
     st.markdown(f"<div class='card'><div class='sub'><b>Unit</b><br>{esc(unit_label(unit) or 'count')}</div>"
                 f"<div class='sub'><b>Before you compare</b></div>{items}</div>", unsafe_allow_html=True)
@@ -372,7 +377,7 @@ with tab_dash:
             fig = make_subplots(rows=1, cols=len(ids), horizontal_spacing=0.05,
                                 subplot_titles=[METRIC_INFO.get(i, {}).get("name", i) for i in ids])
             for k, i in enumerate(ids, start=1):
-                d, _ = comparable(lp[lp.metric_id == i], PACKS, fx=config.CORPUS.get("fx"))
+                d, _ = comparable(lp[lp.metric_id == i], PACKS, **TARGET)
                 d = d.dropna(subset=["value_norm"]).set_index("company")
                 d = d.loc[[c for c in peers if c in d.index]].reset_index()
                 if d.empty:
@@ -389,18 +394,22 @@ with tab_dash:
         both = sorted(set(rev.company) & set(emp.company), key=peers.index)
         if both:
             st.markdown("<div class='section'>Derived: revenue per employee</div>"
-                        "<div class='sub'>Calculated by us from two reported figures (converted to ₹ crore), "
+                        f"<div class='sub'>Calculated by us from two reported figures (converted to {unit_label(TARGET['target_currency'] + ' ' + TARGET['target_scale'])}), "
                         "not stated in the reports. Year-end headcount, so treat it as indicative.</div>",
                         unsafe_allow_html=True)
-            rr, _ = comparable(rev[rev.company.isin(both)], PACKS, fx=config.CORPUS.get("fx"))
+            rr, _ = comparable(rev[rev.company.isin(both)], PACKS, **TARGET)
             rows_rpe = []
+            # crore x 100 / people = lakh per person; million x 1000 / people = thousand per person
+            inr = TARGET["target_currency"] == "INR"
+            mult, big, small = (100, "cr", "lakh") if inr else (1000, "mn", "thousand")
+            sym = "₹" if inr else TARGET["target_currency"] + " "
             for c in both:
                 rv = rr[rr.company == c].iloc[0]
                 ev = emp[emp.company == c].iloc[0]
                 if pd.notna(rv.value_norm):
-                    rows_rpe.append({"company": c, "value": round(rv.value_norm * 100 / ev.value, 1),
+                    rows_rpe.append({"company": c, "value": round(rv.value_norm * mult / ev.value, 1),
                                      "page": f"{rv.page} & {ev.page}",
-                                     "quote": f"{rv.value_norm:,.1f} cr × 100 ÷ {ev.value:,.0f} employees"})
+                                     "quote": f"{rv.value_norm:,.1f} {big} × {mult} ÷ {ev.value:,.0f} employees"})
             if rows_rpe:
                 rpe = pd.DataFrame(rows_rpe).sort_values("value")
                 c1, c2 = st.columns([3, 2], gap="large")
@@ -408,7 +417,7 @@ with tab_dash:
                     f2 = go.Figure(go.Bar(
                         y=rpe.company, x=rpe.value, orientation="h", width=0.34,
                         marker=dict(color=[color(c, highlight) for c in rpe.company], cornerradius=4),
-                        text=[f"₹{v} lakh" for v in rpe.value], textposition="outside", cliponaxis=False,
+                        text=[f"{sym}{v} {small}" for v in rpe.value], textposition="outside", cliponaxis=False,
                         textfont=dict(color=INK, size=12), customdata=rpe[["page", "quote"]].values,
                         hovertemplate="<b>%{y}</b>: %{text}<br>%{customdata[1]}<br>pages %{customdata[0]}"
                                       "<extra></extra>"))
@@ -417,7 +426,7 @@ with tab_dash:
                     f2.update_yaxes(showgrid=False, zeroline=False, tickfont=dict(color=INK, size=13))
                     st.plotly_chart(f2, width="stretch", config={"displayModeBar": False})
                 with c2:
-                    st.dataframe(rpe.rename(columns={"value": "₹ lakh / employee", "quote": "formula",
+                    st.dataframe(rpe.rename(columns={"value": f"{sym.strip()} {small} / employee", "quote": "formula",
                                                      "page": "source pages"}), hide_index=True, width="stretch")
 
 # -------------------------------------------------------- compare a metric
@@ -427,7 +436,7 @@ with tab_chart:
         st.info("No verified metrics for this peer group yet.")
     else:
         metric_id = st.selectbox("Metric", ids, format_func=lambda i: METRIC_INFO.get(i, {}).get("name", i))
-        d, warns = comparable(lp[lp.metric_id == metric_id], PACKS, fx=config.CORPUS.get("fx"))
+        d, warns = comparable(lp[lp.metric_id == metric_id], PACKS, **TARGET)
         d = d.set_index("company").loc[[c for c in peers if c in set(d.company)]].reset_index()
         unit = d.unit_norm.dropna().iloc[0] if d.unit_norm.notna().any() else d.unit.iloc[0]
         fig = go.Figure(bars(d.dropna(subset=["value_norm"]), unit, width=0.22, value_col="value_norm"))
@@ -553,7 +562,9 @@ with tab_add:
         c1, c2, c3 = st.columns(3)
         company = c1.text_input("Company short name", placeholder="e.g. Wipro")
         aliases = c1.text_input("Other names (comma-separated)", placeholder="e.g. wipro limited")
-        sector = c2.selectbox("Sector", [s for s in sorted(p.stem for p in config.PACKS_DIR.glob("*.yaml"))],
+        pack_ids = sorted(p.stem for p in config.PACKS_DIR.glob("*.yaml") if p.stem != "common")
+        own = config.SECTORS.get(COMPANIES[0]) if COMPANIES else None
+        sector = c2.selectbox("Sector", pack_ids, index=pack_ids.index(own) if own in pack_ids else 0,
                               format_func=lambda s: yaml.safe_load(open(config.PACKS_DIR / f"{s}.yaml")).get("label", s))
         fy = c2.text_input("Fiscal year label", value="FY2025-26")
         period_end = c3.text_input("Fiscal year ends on", value="2026-03-31")

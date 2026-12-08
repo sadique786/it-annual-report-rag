@@ -410,6 +410,7 @@ timeline
     Iteration 3 : Number grounding : Query expansion : Scope rules : Printed page labels : 72-question eval with holdout
     Iteration 4 : Cite every sentence : Mixed-company refusals : Clean-clone setup : Integration tests
     Iteration 5 : Visual redesign : Colour-blind-safe palette : Answer cards and citation chips
+    Generalised : Corpus files and sector packs : Metric extraction with proof : Normalisation : FAISS and reranker : Trends and upload
 ```
 
 | Iteration | Goal | Main changes | Outcome |
@@ -419,7 +420,8 @@ timeline
 | 2. Bonus features | Score bonus points; run offline | Ollama backend, dashboard tab, "compare all three" tab | Runs fully offline |
 | 3. Robustness | Fewer false refusals, no wrong numbers | Number grounding, thesaurus and stemming, scope and year rules, printed page labels, dev/test/holdout eval, unit tests | Test-split false refusals fell from 6 to 0 |
 | 4. Review fixes | Close gaps found in a code review | Per-sentence citations, mixed-company refusals, `RAG_LLM` default, `ant` profile detection, clean-clone ingest, integration tests | 29 tests pass |
-| 5. Presentation | Make it clear and attractive | Hero banner, KPI cards with page tags, thin-bar charts, answer and refusal cards, theme | Current version |
+| 5. Presentation | Make it clear and attractive | Hero banner, KPI cards with page tags, thin-bar charts, answer and refusal cards, theme | Released on `main` |
+| 6. Generalised | Any company, sector and year | Corpus YAML, sector packs, automatic metric extraction with verification and XBRL check, normalisation, robust ingestion with OCR, FAISS and reranker, peer groups, trends, upload tab, sector evaluation. See the [generalisation guide](GENERALISATION.md). | Branch `generalized`; original scores held, 45 tests pass |
 
 ### 11.2 Possible next steps
 
@@ -427,11 +429,11 @@ timeline
 |---|---|---|
 | High | Run the holdout evaluation with Claude and Ollama and publish the numbers | Honest measure of LLM answer quality |
 | High | Fill in the source register (exact URLs, download dates) and team contributions | Full marks on documentation items |
-| Medium | Add a cross-encoder reranker after retrieval | Better ranking of the top few passages |
-| Medium | Table-aware extraction | Cleaner numbers from financial tables |
+| Medium | Measure the cross-encoder reranker and the LLM metric extractor on a machine that can load them | Both are built but only mock-tested |
+| Medium | Layout-aware table parsing (pdfplumber or Camelot) | Cleaner numbers from multi-level financial tables |
 | Medium | Claim-to-metric check (does the number belong to the metric the sentence names?) | Closes the known gap in number grounding |
-| Low | Extract chart metrics automatically, with human review | Scale to more metrics and companies |
-| Low | Add more companies and years | Broader comparisons |
+| Medium | Raise rule extraction on real reports above 9/15 | Fewer values to review by hand |
+| Low | pgvector behind `VectorStore` | One shared corpus server for many users |
 
 ## 12. Risks, limitations and mitigations
 

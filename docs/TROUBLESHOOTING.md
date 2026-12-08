@@ -21,7 +21,14 @@
 | An answer looks wrong | Retrieval found a similar but different passage | Open "Show the quoted evidence" and check the page. Rephrase with the report's own words. |
 | `verify_metrics.py` reports a failure | A quote in `data/metrics.csv` doesn't match its page text exactly | Copy the quote again from `data/pages.jsonl` for that page |
 | Tests are skipped | The index isn't built | Run `python src/build_index.py`, then `pytest -q` |
-| Results changed after editing `textutil.py` | The index still has tokens from the old code | Rebuild with `python src/build_index.py` |
+| Results changed after editing `textutil.py` or a pack's synonyms | The index still has tokens from the old code | Rebuild with `python src/build_index.py` |
+| `ModuleNotFoundError: No module named 'yaml'`, `'faiss'` or `'scipy'` | Requirements from before the generalised version | `pip install -r requirements.txt` |
+| `TesseractNotFoundError`, or scanned pages come out empty | OCR needs the Tesseract program as well as the Python package | macOS `brew install tesseract`; Ubuntu `sudo apt install tesseract-ocr`; Windows: install from the UB Mannheim build and add it to PATH. Then re-run `ingest.py`. Without it, scanned pages are skipped and everything else works. |
+| `Corpus 'x' not found` or the sidebar doesn't list my corpus | The corpus file isn't in `corpus/`, or the name has a typo | Put `x.yaml` in `corpus/`; `RAG_CORPUS` takes the name without `.yaml`, or a full path |
+| A new corpus shows no charts | Metrics haven't been extracted for it | `RAG_CORPUS=x python src/extract_metrics.py`, then reload the app |
+| A value shows as "can't be compared" | It is in another currency and the corpus file has no rate for that pair | Add the rate under `fx:` in the corpus file, for example `USD_INR: {rate: 85.0, date: 2025-12-31, source: RBI reference rate}` |
+| Upload in ➕ Add a report fails, or finds nothing | The PDF is password-protected or damaged, or it is scanned and Tesseract isn't installed | The status box shows the output of the step that failed. Remove the password, or install Tesseract and upload again. |
+| An automatic metric is wrong | The pack's pattern matched a nearby number | Check 🧾 Metrics & review; pin the right value in `metrics.csv` (curated rows win) or tighten the pack's `match`/`exclude` |
 
 ## Frequently asked questions
 
@@ -41,7 +48,7 @@ The app cites the PDF page number, which is what your viewer shows, so you can j
 The download file names say FY25, but the cover of each report says 2025-26 (year ended 31 March 2026). The app goes by what the report says.
 
 **Can I trust the numbers in the chart?**
-Each value was copied by hand with its exact quote, and `scripts/verify_metrics.py` checks that the quote is on the stated page and contains the value. All 15 pass.
+For the default corpus, the 15 core values were copied by hand with their exact quotes, and `scripts/verify_metrics.py` checks that each quote is on the stated page and contains the value. All 15 pass. Other values are extracted automatically. They are shown only if their quote is on the cited page and contains the number, and the Metrics & review tab says which is which. Automatic extraction got 9 of 15 core values right on the real reports and 30 of 30 on the synthetic ones, so review automatic values for a new corpus before relying on them.
 
 **Can I compare operating margins directly?**
 Only with care. TCS reports operating income over revenue, Infosys's figure comes from its key-ratio table, and HCLTech reports EBIT margin excluding a one-time labour-code charge. The app shows these notes next to the chart.
@@ -49,8 +56,11 @@ Only with care. TCS reports operating income over revenue, Infosys's figure come
 **How accurate is it?**
 On 18 holdout questions it had never seen, retrieval found the right page for 11 of 12 answerable questions, and all 6 unanswerable questions were refused. See section 9 of the [project documentation](PROJECT_DOCUMENTATION.md#9-evaluation-criteria).
 
-**Can I add another company?**
-Yes. See "Add a company" in the [developer guide](DEVELOPER_GUIDE.md#5-common-changes).
+**Can I add another company, or a company from another sector?**
+Yes. Use the ➕ Add a report tab, or add it to a corpus file. Banking, pharma, manufacturing and IT have sector packs; you can write a pack for any other sector. See the [generalisation guide](GENERALISATION.md).
+
+**Are currency conversions official?**
+They use whatever rate the corpus file states, and the app shows that rate, its date and its source next to every converted value. The synthetic corpus's 85 ₹/US$ is illustrative only.
 
 **Why not use LangChain or a vector database?**
-There are only 3,594 chunks, which fit easily in memory. Plain Python is faster to run, easier to explain and easier to debug.
+The vectors live in a FAISS index, which is a library rather than a server: it handles tens of thousands of chunks in memory, with filters by company, year and sector, and nothing to operate. A database such as pgvector becomes worth it when several people share one large corpus. Plain Python plus FAISS is fast, easy to explain and easy to debug.

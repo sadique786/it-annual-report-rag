@@ -54,6 +54,9 @@ Your browser opens at http://localhost:8501. To stop the app, press **Ctrl+C** i
 
 ### The sidebar
 
+- **Reports to analyse:** pick a corpus, meaning a set of reports. `default` is TCS, Infosys and HCLTech; `synthetic` is three fictional companies in banking, pharma and manufacturing; `my_reports` appears once you upload your own. Switching takes a few seconds and needs no restart.
+- **Sectors** and **Peer group:** limit every tab to some companies.
+- **Highlight one company:** the others turn grey in every chart, so one company stands out against its peers.
 - **LLM backend:** switch between Auto, Claude, Local LLM and No LLM at any time. The box below it shows which engine is actually answering.
 - **How every answer is checked:** a reminder of the four checks every answer goes through.
 
@@ -61,9 +64,9 @@ Your browser opens at http://localhost:8501. To stop the app, press **Ctrl+C** i
 
 ![Dashboard](screenshots/redesign_dash.png)
 
-- **Company cards** show revenue (with year-on-year growth), operating margin, employees and voluntary attrition. 🏆 marks the leader on each metric. For attrition, lower is better.
+- **Company cards** show the latest value of each metric in that company's sector pack. For an IT company that means revenue, growth, operating margin, employees and voluntary attrition; for a bank, NIM, NPAs, CASA and capital adequacy. 🏆 marks the leader on each percentage metric. Where lower is better (attrition, NPAs) the lowest value leads.
 - The **grey tag** next to each value (for example `p.37`) is the PDF page where the number is printed.
-- **All metrics side by side:** hover over any bar to see the exact quote and page.
+- **Shared metrics side by side:** hover over any bar to see the exact quote and page. With more than eight companies these become small multiples.
 - **Revenue per employee** is our own calculation from two reported figures. The table shows the formula and both source pages.
 
 ### 📊 Compare a metric
@@ -72,8 +75,22 @@ Your browser opens at http://localhost:8501. To stop the app, press **Ctrl+C** i
 
 1. Pick a metric from the list.
 2. The chart shows each company's value, with its PDF page under the company name.
-3. The card on the right gives the unit and fiscal year, and warns you where the companies define the metric differently (for example, operating margin).
-4. The **Traceability** table lists the value, unit, fiscal year, page and exact quote for each company.
+3. The card on the right, **Before you compare**, gives the unit and lists everything that makes the values less comparable:
+   - currency conversions, with the rate and its source
+   - fiscal years ending in different months
+   - consolidated figures mixed with standalone ones
+   - metrics that companies define differently, such as operating margin
+
+   A ✓ line means a value also matched the company's XBRL filing.
+4. The **Traceability** table lists, for each company, the value as printed, the value compared and the conversion applied. It also gives the fiscal-year end, basis, page and exact quote.
+
+![Compare a metric on the synthetic corpus](screenshots/gen_compare_synthetic.png)
+
+### 📉 Trends
+
+![Trends](screenshots/gen_trends_it.png)
+
+Pick a metric to see every period the reports disclose, one line per company. Points come from current-year figures, prior-year comparison columns and multi-year summary tables. The x-axis is a real year scale, so a gap of three years looks three times as wide as a gap of one. Hover a point for its page.
 
 ### 💬 Ask the reports
 
@@ -89,15 +106,38 @@ Your browser opens at http://localhost:8501. To stop the app, press **Ctrl+C** i
 
 If a yellow note appears under an answer, some sentences were removed because they had no citation or their numbers weren't on the cited page. The rest of the answer passed every check.
 
-### 🆚 Compare all three
+### 🆚 Compare companies
 
 ![Compare all three](screenshots/redesign_cmp.png)
 
-Pick a topic or write a question **without naming a company**, for example "What was the voluntary attrition rate in FY 2026?". The app asks each report separately, so each column has its own evidence and its own "not found".
+Pick a topic or write a question **without naming a company**, for example "What was the voluntary attrition rate in FY 2026?". The app asks each report in the peer group separately, so each column has its own evidence and its own "not found".
+
+### 🧾 Metrics & review
+
+![Metrics & review](screenshots/gen_review_synthetic.png)
+
+Every value the charts use, with how it was checked:
+
+- **✓ hand-verified:** a row someone checked by hand in `metrics.csv`.
+- **✓ quote on page:** extracted automatically. The sentence it came from was found on the cited page and contains the number.
+- **✓✓ quote + XBRL:** as above, and the number also matches the company's XBRL filing.
+
+The **review list** below holds candidates that failed a check, with the reason. None of them reach a chart. If you confirm one in the PDF, add it to `metrics.csv` with its exact quote.
+
+### ➕ Add a report
+
+![Add a report](screenshots/gen_add_report.png)
+
+1. Upload an annual report PDF.
+2. Give the company a short name and other names people might use.
+3. Pick its sector, fiscal-year label and end date, whether the figures are consolidated or standalone, and the reporting currency.
+4. Press **Add and analyse**.
+
+The app adds the report to the `my_reports` corpus, reads it (using OCR for scanned pages, if Tesseract is installed), indexes it and extracts its metrics. A report of a few hundred pages takes one to three minutes. Then it switches to `my_reports`. Check 🧾 Metrics & review before trusting the automatic values.
 
 ### 📚 Sources
 
-Lists the three reports, their titles, fiscal year and file names.
+Lists the reports in the current corpus (company, sector, title, fiscal year, year-end, basis, currency and file name) and any exchange rates the corpus uses, with their date and source.
 
 ## 6. Tips for good questions
 
@@ -110,7 +150,7 @@ Lists the three reports, their titles, fiscal year and file names.
 
 | Expect "Not found" for | Why |
 |---|---|
-| Other companies (Wipro, Accenture, ...) | Only three reports are loaded |
+| Other companies (Wipro, Accenture, ...) | Only the reports in the current corpus are loaded |
 | Share prices, targets, forecasts, buy or sell advice | Annual reports don't contain them, and the app won't guess |
 | Years before 2021 or after 2027 | Outside what the reports cover |
 | Anything the reports don't say | The app never answers from outside knowledge |
