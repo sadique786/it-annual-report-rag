@@ -1,0 +1,66 @@
+# Metrics and synonyms that apply to every company, whatever its sector.
+#
+# synonyms: "ask" is a regex on the lower-cased question; "means" are the words
+#   annual reports use. They are added to the search query and count as
+#   covering the asked word in the refusal gate.
+# metrics: what the extractor looks for (see src/extract_metrics.py).
+#   kind     money | percent | count | per_share  (decides which numbers qualify)
+#   match    regex that the evidence sentence or table row MUST contain
+#   exclude  regex that disqualifies a candidate
+#   definition_varies: true -> the UI warns that companies define it differently
+#   xbrl     element names (namespace ignored) used for the XBRL cross-check
+sector: common
+label: All companies
+synonyms:
+  - {ask: '\bearn(?:ed|s|ings)? per (?:equity )?share\b', means: eps}
+  - {ask: '\bmoney\b|\bmake\b|\bmade\b|\bearn(?:ed|s)?\b(?! per)|\bsales\b|\btop ?line\b', means: revenue income}
+  - {ask: '\bprofit\b', means: income profit}
+  - {ask: '\bwho audits\b|\baudits\b', means: statutory auditor}
+  - {ask: '\bwho (?:leads|runs|heads)\b|\bboss\b|\bhead of\b', means: ceo}
+  - {ask: '\bwomen\b|\bfemale\b|\bgender\b', means: women}
+  - {ask: '\bgrow(?:th|n)?\b|\bgrew\b', means: growth}
+  - {ask: '\bpayout\b', means: dividend}
+  - {ask: '\bclients?\b|\bcustomers?\b', means: clients customers}
+  - {ask: '\bmargin\b', means: margin operating}
+  - {ask: '\bpeople work\b|\bstaff\b|\bworkers?\b|\bpeople\b|\bemploy(?:s|ed)?\b', means: employees employed}
+  - {ask: '\bcapex\b|\binvest(?:ed|ment)? in (?:plant|capacity|machinery)\b', means: capital expenditure}
+  - {ask: '\bborrowings?\b|\bdebt\b', means: debt borrowings}
+  - {ask: '\bcsr\b|\bsocial responsibility\b', means: csr corporate social responsibility}
+metrics:
+  - id: revenue
+    name: Revenue from operations
+    kind: money
+    query: consolidated revenue from operations for the year
+    match: '\brevenue from operations\b|\b(?:consolidated )?revenues?\b(?! (?:growth|mix|share|per))'
+    exclude: '\bconstant currency\b|\bsegment\b|\bper employee\b'
+    xbrl: [RevenueFromOperations, Revenue]
+  - id: revenue_growth
+    name: Revenue growth
+    kind: percent
+    query: revenue growth over the previous year
+    match: '\brevenue\b.*\b(?:gr[eo]w|growth|increase)|\b(?:gr[eo]w|growth)\b.*\brevenue'
+    exclude: '\bconstant currency\b|\bcagr\b|\bsegment\b'
+  - id: pat
+    name: Profit after tax
+    kind: money
+    query: profit after tax net profit for the year
+    match: '\bprofit (?:after tax|for the (?:year|period))\b|\bnet (?:profit|income)\b'
+    exclude: '\bbefore tax\b|\bsegment\b|\battributable to non-controlling\b'
+    xbrl: [ProfitLossForPeriod, ProfitLoss]
+  - id: eps
+    name: Earnings per share
+    kind: per_share
+    query: basic earnings per share
+    match: '\bearnings per (?:equity )?share\b|\beps\b'
+    xbrl: [BasicEarningsLossPerShareFromContinuingOperations, BasicEarningsPerShare]
+  - id: employees
+    name: Employees (year end)
+    kind: count
+    query: total number of employees headcount at year end
+    match: '\bemploy(?:ees|ed)\b|\bheadcount\b|\bworkforce\b'
+    exclude: '\btrained\b|\bhired\b|\bjoined\b|\bper employee\b|\bwomen\b|\bfemale\b|%'
+  - id: dividend_per_share
+    name: Dividend per share
+    kind: per_share
+    query: final dividend per equity share recommended
+    match: '\bdividend\b.*\bper (?:equity )?share\b|\bper (?:equity )?share\b.*\bdividend\b'

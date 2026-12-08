@@ -1,0 +1,32 @@
+sector: pharma
+label: Pharmaceuticals
+peers: [Sun Pharma, Sun Pharmaceutical, Dr Reddy's, Dr. Reddy's, Cipla, Lupin, Aurobindo, Zydus, Glenmark, Torrent Pharma, Divi's, Biocon]
+synonyms:
+  - {ask: '\br ?& ?d\b|\bresearch\b|\brnd\b', means: research development r&d}
+  - {ask: '\bandas?\b|\bgenerics? filings?\b|\bfilings?\b|\bfda\b|\busfda\b', means: anda filings usfda}
+  - {ask: '\bdrugs?\b|\bmedicines?\b|\bformulations?\b', means: formulations products}
+  - {ask: '\bus market\b|\bamerica\b|\bnorth america\b', means: us united states}
+metrics:
+  - id: rd_spend
+    name: R&D spend
+    kind: money
+    query: research and development expenditure r&d spend
+    match: '\br ?& ?d\b|\bresearch and development\b'
+    exclude: '%(?! of)'
+  - id: rd_pct
+    name: R&D as % of revenue
+    kind: percent
+    query: r&d expenditure as a percentage of revenue
+    match: '(?:\br ?& ?d\b|\bresearch and development\b).*(?:% of|per cent of|of (?:revenue|sales))'
+  - id: anda_filings
+    name: ANDA filings (US generics)
+    kind: count
+    query: number of anda filings with the us fda during the year
+    match: '\bandas?\b|\babbreviated new drug\b'
+  - id: ebitda_margin
+    name: EBITDA margin
+    kind: percent
+    query: ebitda margin for the year
+    match: '\bebitda margin\b'
+    definition_varies: true
+    definition: "Some companies exclude other income or one-time items from EBITDA."

@@ -36,7 +36,7 @@ def load_chunks():
 
 
 def main():
-    from rank_bm25 import BM25Okapi
+    from search_index import SparseBM25
     try:
         from sentence_transformers import SentenceTransformer
     except ImportError:
@@ -49,7 +49,7 @@ def main():
     # when the page text never repeats the company name.
     docs = [f"{c['company']} {c['text']}" for c in chunks]
 
-    bm25 = BM25Okapi([tokenize(d) for d in docs])
+    bm25 = SparseBM25([tokenize(d) for d in docs])
     with open(INDEX_DIR / "bm25.pkl", "wb") as f:
         pickle.dump(bm25, f)
     print("BM25 built", file=sys.stderr)

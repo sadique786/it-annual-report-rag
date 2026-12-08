@@ -28,30 +28,51 @@ import re
 from dataclasses import dataclass, field
 
 import llm
+from config import ALIASES, COMPANIES, FISCAL_YEARS, PACKS, REPORT_YEARS, company_list_text
 from retrieve import get_retriever
 from textutil import expand_query, tokenize
 
 NOT_FOUND = "Not found in the reports."
 MIN_COVERAGE = 0.6
 MIN_SENTENCE_COVERAGE = 0.6
-REPORT_YEARS = (2021, 2027)   # reports describe FY2025-26 with up to 5 years of history
 
-OTHER_COMPANIES = (r"\b(wipro|tech ?mahindra|ltimindtree|lti|mphasis|persistent|coforge|accenture|"
-                   r"cognizant|capgemini|ibm|hexaware)\b")
 OUT_OF_SCOPE = (r"\b(share|stock) price\b|\bpredict|\bforecast|\bshould i (buy|sell|invest)|"
                 r"\btarget price\b|\bbuy or sell\b|\bnext year\b|\bin the future\b")
 
-SYSTEM_PROMPT = """You answer questions about the FY2025-26 annual reports of three Indian IT \
-companies (TCS, Infosys, HCLTech) using ONLY the numbered sources provided.
+
+def _peer_pattern():
+    """Well-known companies from the active sector packs that are NOT in the corpus."""
+    own = {n for names in ALIASES.values() for n in names}
+    peers = {p.lower() for pack in PACKS.values() for p in pack.get("peers", [])} - own
+    if not peers:
+        return None
+    alts = "|".join(re.escape(p).replace(r"\ ", r"\s?") for p in sorted(peers, key=len, reverse=True))
+    return re.compile(rf"\b({alts})\b")
+
+
+OTHER_COMPANIES = _peer_pattern()
+# A capitalised name the question uses as a company ("Wipro's", "does Zomato")
+# that appears NOWHERE in the corpus is treated as a company we don't cover.
+ENTITY = re.compile(r"(?:\b(?:does|did|do|of|for|at|is|was|has|have|about)\s+|^)([A-Z][\w&.-]+(?:\s[A-Z][\w&.-]+)*)(?='s\b|\s+(?:have|has|had|do|did|does|employ|pay|earn|report|make|sell)\b)")
+
+
+def build_system_prompt() -> str:
+    years = ", ".join(FISCAL_YEARS) or "the stated fiscal years"
+    return f"""You answer questions about the annual reports of {company_list_text()} \
+({years}) using ONLY the numbered sources provided.
 
 Rules:
 - Every factual sentence must end with one or more citations like [S2] or [S1][S4].
 - Use only facts stated in the sources. Do not use outside knowledge, news, or estimates.
 - Copy numbers exactly as written in the source, with their units (e.g. "₹ crore", "US$", "%"). \
 Do not round, convert or calculate.
+- Say which fiscal year a number belongs to when the source shows more than one year.
 - If several companies are asked about, answer for each and say plainly if one is missing.
 - If the sources do not contain the answer, reply with exactly: NOT_FOUND
 - Be concise: at most 6 sentences or a short bullet list."""
+
+
+SYSTEM_PROMPT = build_system_prompt()
 
 
 @dataclass
@@ -108,16 +129,23 @@ def scope_check(question, r):
     if re.search(OUT_OF_SCOPE, ql):
         return (NOT_FOUND + " Share prices, forecasts and investment advice are outside "
                 "what the annual reports disclose.")
-    named = re.findall(OTHER_COMPANIES, ql)
+    covered = f"This system only covers the reports of {company_list_text()}"
+    named = OTHER_COMPANIES.findall(ql) if OTHER_COMPANIES else []
     if named:   # refuse even when a covered company is ALSO named ("Wipro vs TCS")
-        return (NOT_FOUND + f" This system only covers the TCS, Infosys and HCLTech "
-                f"FY2025-26 reports, not {named[0].title()}. Ask about the covered "
+        return (NOT_FOUND + f" {covered}, not {named[0].title()}. Ask about the covered "
                 "companies on their own.")
+    own = {n for names in ALIASES.values() for n in names}
+    for m in ENTITY.finditer(question):
+        name = m.group(1)
+        if name.lower() not in own and name.split()[0] not in {"What", "How", "Who", "Which", "When",
+                                                                "Where", "Why", "The", "Did", "Does"} \
+                and r is not None and not r.in_vocabulary(name):
+            return NOT_FOUND + f" {covered}; \u201c{name}\u201d does not appear in any of them."
     years = [int(y) for y in re.findall(r"\b(?:fy\s?)?(20\d\d|19\d\d)\b", ql)]
     if any(y < REPORT_YEARS[0] or y > REPORT_YEARS[1] for y in years) or (
-            re.search(r"\bwill\b", ql) and any(y > 2026 for y in years)):
-        return (NOT_FOUND + " The reports cover fiscal 2025-26 (with a few years of history); "
-                "they say nothing about that year.")
+            re.search(r"\bwill\b", ql) and any(y >= REPORT_YEARS[1] for y in years)):
+        return (NOT_FOUND + f" The reports cover {', '.join(FISCAL_YEARS) or 'their fiscal years'} "
+                "(with a few years of history); they say nothing about that year.")
     return None
 
 
@@ -143,16 +171,15 @@ def answer(question: str, backend: str | None = None, companies: list | None = N
     return _extractive_answer(question, sources, cov, r)
 
 
-def compare(question: str, backend: str | None = None) -> dict:
+def compare(question: str, backend: str | None = None, companies: list | None = None) -> dict:
     """'Compare all three': run the same question once per company so each
     gets its own retrieval budget, refusal decision and citations.  Runs the
     three in parallel threads (LLM calls are I/O-bound)."""
     from concurrent.futures import ThreadPoolExecutor
 
-    from config import COMPANIES
     get_retriever()   # load once before threads start
-    with ThreadPoolExecutor(max_workers=3) as ex:
-        futs = {c: ex.submit(answer, question, backend, [c]) for c in COMPANIES}
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futs = {c: ex.submit(answer, question, backend, [c]) for c in (companies or COMPANIES)}
     return {c: f.result() for c, f in futs.items()}
 
 
@@ -241,9 +268,13 @@ def _window(sentence, terms, size=45):
     return ("… " if best else "") + " ".join(words[best:best + size]) + " …"
 
 
+TABLE_ROW = re.compile(r"\((?:[^():;]+: [^;()]+; )*[^():;]+: [^;()]+\)\.$|: (?:\S+ \| )+\S+\.$")
+TABLE_ROW_WEIGHT = 0.6
+
+
 def _extractive_answer(question, sources, cov, r) -> Answer:
     """Score every sentence by IDF-weighted overlap with the (expanded) question."""
-    ignore = {"tcs", "infosys", "hcltech", "hcl", "tata", "consultancy"}
+    ignore = {t for names in ALIASES.values() for n in names for t in tokenize(n)}
     base = [t for t in set(tokenize(question)) if t not in ignore and len(t) > 2]
     qtoks, syn = expand_query(question)
     q_all = set(qtoks) - ignore
@@ -258,6 +289,8 @@ def _extractive_answer(question, sources, cov, r) -> Answer:
             score = sum(max(idf.get(t, 0), 0) for t in q_all & st)
             if re.search(r"\d", s):            # numeric questions usually want numbers
                 score *= 1.15
+            if TABLE_ROW.search(s):            # short table rows score high on density alone;
+                score *= TABLE_ROW_WEIGHT      # prefer a prose sentence when one answers it
             scored.append((score / math.sqrt(len(st) + 5), sent_cov, s, c))
     scored.sort(key=lambda x: x[0], reverse=True)
     picked, seen_co, seen_txt = [], {}, set()

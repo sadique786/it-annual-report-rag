@@ -1,0 +1,43 @@
+# Default corpus: the hackathon comparison (TCS vs Infosys vs HCLTech).
+# Every field below drives the app: aliases feed company detection, sectors
+# pick the KPI packs and synonym files, fiscal years set the in-scope years,
+# and the company list is written into the LLM prompt and refusal messages.
+#
+# To build your own corpus copy this file, edit it, and run
+#   RAG_CORPUS=corpus/<name>.yaml python src/ingest.py && python src/build_index.py
+name: Indian IT services, FY2025-26
+data_dir: data            # where pages.jsonl, chunks.jsonl and index/ live
+reports_dir: reports      # where the PDFs live
+target_currency: INR      # comparisons are converted into this currency
+fx: {}                    # e.g. {USD_INR: {rate: 85.5, date: 2026-03-31, source: "RBI reference rate"}}
+reports:
+  - company: TCS
+    legal_name: Tata Consultancy Services Limited
+    aliases: [tcs, tata consultancy]
+    sector: it
+    fiscal_year: FY2025-26
+    period_end: 2026-03-31
+    basis: consolidated
+    currency: INR
+    file: TCS_AR_FY25.pdf
+    title: TCS Integrated Annual Report 2025-26
+  - company: Infosys
+    legal_name: Infosys Limited
+    aliases: [infosys, infy]
+    sector: it
+    fiscal_year: FY2025-26
+    period_end: 2026-03-31
+    basis: consolidated
+    currency: INR
+    file: Infosys_AR_FY25.pdf
+    title: Infosys Integrated Annual Report 2025-26
+  - company: HCLTech
+    legal_name: HCL Technologies Limited
+    aliases: [hcltech, hcl tech, hcl technologies, hcl]
+    sector: it
+    fiscal_year: FY2025-26
+    period_end: 2026-03-31
+    basis: consolidated
+    currency: INR
+    file: HCLTech_AR_FY25.pdf
+    title: HCLTech Annual Report 2025-26

@@ -9,8 +9,8 @@ without touching the main TCS / Infosys / HCLTech index.
     # or ask your own questions
     python scripts/try_report.py some_report.pdf --company Acme -q "What was revenue?"
 
-It works by pointing src/config.py at a scratch folder (data/trials/<company>/)
-BEFORE the other modules import it, then running ingest -> build_index ->
+It writes a one-report corpus file in a scratch folder (data/trials/<company>/)
+and points RAG_CORPUS at it before the other modules are imported, then running ingest -> build_index ->
 answer exactly as the app does. With --key it scores the answers against an
 answer key (same metrics as eval/run_eval.py).
 
@@ -32,14 +32,18 @@ ap.add_argument("--company", required=True)
 ap.add_argument("--aliases", default="", help="comma-separated extra names, e.g. 'acme,acme corp'")
 ap.add_argument("--title", default=None)
 ap.add_argument("--fy", default="FY2025-26")
+ap.add_argument("--period-end", default="2026-03-31")
+ap.add_argument("--sector", default="common", help="it | banking | pharma | manufacturing | common")
 ap.add_argument("--key", help="answer key JSON (see tests/fixtures/synthetic/answer_key.json)")
 ap.add_argument("-q", "--question", action="append", default=[])
 ap.add_argument("--backend", default="extractive", help="extractive | ollama | claude | auto")
 ap.add_argument("-v", "--verbose", action="store_true")
 args = ap.parse_args()
 
-# ---- 1. point config at an isolated workspace (must happen before other imports)
-import config  # noqa: E402
+# ---- 1. write a one-report corpus file and point config at it (before other imports)
+import os  # noqa: E402
+
+import yaml  # noqa: E402
 
 work = ROOT / "data" / "trials" / args.company
 if work.exists():
@@ -47,19 +51,18 @@ if work.exists():
 (work / "reports").mkdir(parents=True)
 pdf = Path(args.pdf).resolve()
 shutil.copy(pdf, work / "reports" / pdf.name)
-config.DATA, config.REPORTS_DIR = work, work / "reports"
-config.PAGES_FILE, config.CHUNKS_FILE, config.INDEX_DIR = work / "pages.jsonl", work / "chunks.jsonl", work / "index"
-config.REPORTS = [{"company": args.company, "file": pdf.name,
-                   "title": args.title or f"{args.company} Annual Report", "fy": args.fy}]
-config.COMPANIES = [args.company]
+spec = {"name": f"Trial: {args.company}", "data_dir": str(work.relative_to(ROOT)),
+        "reports_dir": str((work / "reports").relative_to(ROOT)),
+        "reports": [{"company": args.company, "file": pdf.name, "sector": args.sector,
+                     "aliases": [a.strip().lower() for a in args.aliases.split(",") if a.strip()],
+                     "title": args.title or f"{args.company} Annual Report", "fiscal_year": args.fy,
+                     "period_end": args.period_end}]}
+(work / "corpus.yaml").write_text(yaml.safe_dump(spec, sort_keys=False))
+os.environ["RAG_CORPUS"] = str(work / "corpus.yaml")
 
-import ingest  # noqa: E402
-import build_index  # noqa: E402
-import retrieve  # noqa: E402
-
-retrieve.ALIASES = {args.company: [args.company.lower()] +
-                    [a.strip().lower() for a in args.aliases.split(",") if a.strip()]}
 import answer as A  # noqa: E402
+import build_index  # noqa: E402
+import ingest  # noqa: E402
 
 # ---- 2. ingest + index
 pages = ingest.extract_pages()

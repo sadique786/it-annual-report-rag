@@ -1,0 +1,40 @@
+sector: banking
+label: Banks and NBFCs
+peers: [HDFC Bank, ICICI Bank, State Bank of India, SBI, Axis Bank, Kotak Mahindra Bank, IndusInd Bank, Yes Bank, Bank of Baroda, Punjab National Bank, Bajaj Finance]
+synonyms:
+  - {ask: '\bbad loans?\b|\bnon[- ]performing\b|\bnpas?\b|\bdefaults?\b', means: gnpa nnpa non performing assets}
+  - {ask: '\bcurrent and savings\b|\bcasa\b|\blow[- ]cost deposits?\b', means: casa}
+  - {ask: '\binterest margin\b|\bnim\b|\bspread\b', means: nim net interest margin}
+  - {ask: '\bloans?\b|\blending\b|\bloan book\b', means: advances loans}
+  - {ask: '\bcapital adequacy\b|\bcrar\b|\bcar\b|\bbasel\b', means: capital adequacy ratio crar}
+metrics:
+  - id: nim
+    name: Net interest margin
+    kind: percent
+    query: net interest margin nim for the year
+    match: '\bnet interest margin\b|\bnim\b'
+    definition_varies: true
+    definition: "Banks compute NIM on average total assets or on average interest-earning assets."
+  - id: gnpa
+    name: Gross NPA ratio
+    kind: percent
+    query: gross non performing assets ratio gnpa
+    match: '\bgross (?:npa|non[- ]performing)\b|\bgnpa\b'
+    exclude: '\bnet npa\b|\bnnpa\b'
+    lower_is_better: true
+  - id: nnpa
+    name: Net NPA ratio
+    kind: percent
+    query: net non performing assets ratio nnpa
+    match: '\bnet (?:npa|non[- ]performing)\b|\bnnpa\b'
+    lower_is_better: true
+  - id: casa
+    name: CASA ratio
+    kind: percent
+    query: casa ratio current account savings account deposits share
+    match: '\bcasa\b'
+  - id: crar
+    name: Capital adequacy ratio
+    kind: percent
+    query: capital adequacy ratio crar basel iii
+    match: '\bcapital adequacy\b|\bcrar\b'

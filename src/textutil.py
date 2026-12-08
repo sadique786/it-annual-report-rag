@@ -26,6 +26,7 @@ their there than then into about over under per across vs versus between
 compare comparison company companies report reports annual fy fiscal year
 main key major primary important identified described mentioned stated disclosed reported
 give list tell show explain summarise summarize much many any all some during were was its
+end beginning incur incurred came come comes get got spend spent share proportion percentage portion
 """.split())
 
 NORMALISE = [
@@ -42,24 +43,20 @@ NORMALISE = [
     (r"\bgenerative ai\b|\bgen ?ai\b", " genai "),
 ]
 
-# question word(s) -> words the reports use.  Keys are matched on the raw
+# question word(s) -> words the reports use.  Loaded from the sector packs
+# (packs/common.yaml + one file per sector in the corpus), so each sector
+# brings its own vocabulary: "bad loans" -> gnpa for banks, "utilisation"
+# -> capacity utilisation for manufacturers.  Keys are matched on the raw
 # lower-cased question; values are appended to the query.
-THESAURUS = [
-    (r"\bearn(?:ed|s|ings)? per (?:equity )?share\b", "eps"),
-    (r"\bstaff turnover\b|\bturnover\b|\bquit\b|\bleav(?:e|ing)\b", "attrition turnover"),
-    (r"\bpeople work\b|\bstaff\b|\bworkers?\b|\bpeople\b", "employees"),
-    (r"\bmoney\b|\bmake\b|\bmade\b|\bearn(?:ed|s)?\b(?! per)|\bsales\b|\btop ?line\b", "revenue income"),
-    (r"\bprofit\b", "income profit"),
-    (r"\bwho audits\b|\baudits\b", "statutory auditor"),
-    (r"\bwho (?:leads|runs|heads)\b|\bboss\b|\bhead of\b", "ceo"),
-    (r"\bwomen\b|\bfemale\b|\bgender\b", "women"),
-    (r"\bgrow(?:th|n)?\b|\bgrew\b", "growth"),
-    (r"\bdeals?\b|\bbookings?\b|\border book\b", "tcv deal"),
-    (r"\bpayout\b", "dividend"),
-    (r"\bclients?\b|\bcustomers?\b", "clients customers"),
-    (r"\bai\b", "genai"),
-    (r"\bmargin\b", "margin operating"),
-]
+def _load_thesaurus():
+    try:
+        from config import PACKS
+    except Exception:          # config unavailable (e.g. no corpus file): no expansion
+        return []
+    return [(s["ask"], s["means"]) for p in PACKS.values() for s in p.get("synonyms", [])]
+
+
+THESAURUS = _load_thesaurus()
 
 
 def _stem(t: str) -> str:

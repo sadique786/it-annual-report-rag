@@ -106,6 +106,8 @@ def test_ant_profile_detected(monkeypatch, tmp_path):
 def test_ingest_without_pdfs_points_to_committed_data(tmp_path):
     import shutil
     shutil.copytree(ROOT / "src", tmp_path / "src")
+    shutil.copytree(ROOT / "corpus", tmp_path / "corpus")
+    shutil.copytree(ROOT / "packs", tmp_path / "packs")
     shutil.copytree(ROOT / "data", tmp_path / "data", ignore=shutil.ignore_patterns("index"))
     (tmp_path / "reports").mkdir()
     r = subprocess.run([sys.executable, "src/ingest.py"], cwd=tmp_path, capture_output=True, text=True)

@@ -1,0 +1,33 @@
+sector: manufacturing
+label: Manufacturing (incl. textiles, auto, chemicals)
+peers: [Arvind, Welspun, Trident, Vardhman, Raymond, Tata Steel, JSW Steel, Hindalco, Maruti, Bajaj Auto]
+synonyms:
+  - {ask: '\butili[sz]ation\b|\butili[sz]ed\b|\bhow full\b|\brunning at\b', means: capacity utilisation}
+  - {ask: '\bplants?\b|\bfactor(?:y|ies)\b|\bmills?\b|\bunits?\b', means: plant mill unit manufacturing}
+  - {ask: '\bexports?\b|\boverseas\b|\binternational\b|\bforeign\b', means: exports export}
+  - {ask: '\braw materials?\b|\binputs?\b|\bcotton\b|\bsteel\b', means: raw material}
+metrics:
+  - id: ebitda_margin
+    name: EBITDA margin
+    kind: percent
+    query: ebitda margin for the year
+    match: '\bebitda margin\b'
+    definition_varies: true
+    definition: "Some companies exclude other income or one-time items from EBITDA."
+  - id: capacity_utilisation
+    name: Capacity utilisation
+    kind: percent
+    query: average capacity utilisation during the year
+    match: '\bcapacity utili[sz]ation\b|\butili[sz]ation\b'
+    definition_varies: true
+    definition: "Reported per plant or segment; check which line the figure is for."
+  - id: capex
+    name: Capital expenditure
+    kind: money
+    query: capital expenditure invested during the year
+    match: '\bcapital expenditure\b|\bcapex\b'
+  - id: export_share
+    name: Exports (% of revenue)
+    kind: percent
+    query: exports share of revenue from operations
+    match: '\bexports?\b.*(?:% of|of revenue)|\bexports? (?:were|was|accounted)'

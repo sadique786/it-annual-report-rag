@@ -1,0 +1,29 @@
+sector: it
+label: IT services
+peers: [Wipro, Tech Mahindra, LTIMindtree, LTI, Mphasis, Persistent, Coforge, Accenture, Cognizant, Capgemini, IBM, Hexaware]
+synonyms:
+  - {ask: '\bstaff turnover\b|\bturnover\b|\bquit\b|\bleav(?:e|ing)\b', means: attrition turnover}
+  - {ask: '\bdeals?\b|\bbookings?\b|\border book\b', means: tcv deal}
+  - {ask: '\bai\b', means: genai}
+metrics:
+  - id: operating_margin
+    name: Operating margin
+    kind: percent
+    query: operating margin for the year
+    match: '\boperating margin\b|\bebit margin\b|\bebit\*? (?:was|at)\b.*% of revenue'
+    exclude: '\bebitda\b|\bconstant currency\b'
+    definition_varies: true
+    definition: "Operating income / EBIT over revenue; companies differ on one-time items, so check each note."
+  - id: attrition
+    name: Voluntary attrition
+    kind: percent
+    query: voluntary attrition rate it services
+    match: '\battrition\b'
+    lower_is_better: true
+    definition_varies: true
+    definition: "Usually last-twelve-months voluntary attrition in IT services; some report a BRSR turnover rate instead."
+  - id: tcv
+    name: Deal wins (TCV)
+    kind: money
+    query: total contract value of deal wins
+    match: '\btcv\b|\btotal contract value\b|\blarge deal\b'

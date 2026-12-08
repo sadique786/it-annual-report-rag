@@ -11,6 +11,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+from config import METRICS_FILE, PAGES_FILE  # noqa: E402
+from ingest import untable  # noqa: E402
 
 
 def norm(s):
@@ -23,10 +26,10 @@ def digits(s):
 
 
 def main():
-    pages = {(p["company"], p["page"]): norm(p["text"])
-             for p in map(json.loads, open(ROOT / "data/pages.jsonl"))}
+    pages = {(p["company"], p["page"]): norm(p["text"]) + "\n" + norm(untable(p["text"]))
+             for p in map(json.loads, open(PAGES_FILE))}
     ok = True
-    for row in csv.DictReader(open(ROOT / "data/metrics.csv")):
+    for row in csv.DictReader(open(METRICS_FILE)):
         page_text = pages.get((row["company"], int(row["page"])), "")
         found = norm(row["quote"]) in page_text
         v = row["value"]
