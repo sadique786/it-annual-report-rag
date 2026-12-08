@@ -33,7 +33,7 @@ Zenara,revenue_growth,Revenue growth,9.2,%,2025,CY2025,2025-12-31,consolidated,3
 Zenara,pat,Profit after tax,171.3,USD million,2025,CY2025,2025-12-31,consolidated,4,Profit after tax (2025: 171.3; 2024: 149.8).,rule:table,verified,
 Zenara,pat,Profit after tax,149.8,USD million,2024,CY2025,2025-12-31,consolidated,4,Profit after tax (2025: 171.3; 2024: 149.8).,rule:table,verified,
 Zenara,employees,Employees (year end),9870.0,number,2025,CY2025,2025-12-31,consolidated,7,"Our people (Scanned page) At 31 December 2025 Zenara employed 9,870 people in 14 countries.",rule:prose,verified,
-Zenara,dividend_per_share,Dividend per share,0.12,INR per share,2025,CY2025,2025-12-31,consolidated,8,Board's report The Board recommended a final dividend of US$ 0.12 per share.,rule:prose,verified,
+Zenara,dividend_per_share,Dividend per share,0.12,USD per share,2025,CY2025,2025-12-31,consolidated,8,Board's report The Board recommended a final dividend of US$ 0.12 per share.,rule:prose,verified,
 Zenara,rd_spend,R&D spend,98.7,USD million,2025,CY2025,2025-12-31,consolidated,5,"Research and development We invested US$ 98.7 million in research and development during 2025, equal to 7.7% of revenue from operations.",rule:prose,verified,
 Zenara,rd_spend,R&D spend,90.1,USD million,2024,CY2025,2025-12-31,consolidated,4,R&D expenditure (2025: 98.7; 2024: 90.1).,rule:table,verified,
 Zenara,rd_pct,R&D as % of revenue,7.7,%,2025,CY2025,2025-12-31,consolidated,5,"Research and development We invested US$ 98.7 million in research and development during 2025, equal to 7.7% of revenue from operations.",rule:prose,verified,

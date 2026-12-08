@@ -40,8 +40,16 @@ def fx_rate(fx: dict, src: str, dst: str):
 
 def convert(value, unit, target_currency="INR", target_scale="crore", fx=None):
     """Return (value, unit, note).  value is None if it can't be converted."""
+    if str(unit).endswith("per share") and str(unit).split()[0] in ("INR", "USD"):
+        cur = unit.split()[0]
+        if cur == target_currency:
+            return value, unit, ""
+        rate, note = fx_rate(fx, cur, target_currency)
+        if rate is None:
+            return None, unit, note
+        return value * rate, f"{target_currency} per share", f"converted at {note}"
     cur, scale = parse_unit(unit)
-    if cur is None:                 # %, counts, per-share: nothing to convert
+    if cur is None:                 # %, counts: nothing to convert
         return value, unit, ""
     notes = []
     v = value * SCALE[scale]

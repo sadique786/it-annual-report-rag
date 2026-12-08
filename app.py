@@ -199,7 +199,8 @@ def fmt(v, unit):
 
 
 def unit_label(unit):
-    return {"INR crore": "₹ crore", "USD million": "US$ million", "number": "", "INR per share": "₹ per share"}.get(
+    return {"INR crore": "₹ crore", "USD million": "US$ million", "number": "", "INR per share": "₹ per share",
+            "USD per share": "US$ per share"}.get(
         unit, unit)
 
 
@@ -372,7 +373,8 @@ with tab_dash:
                                 subplot_titles=[METRIC_INFO.get(i, {}).get("name", i) for i in ids])
             for k, i in enumerate(ids, start=1):
                 d, _ = comparable(lp[lp.metric_id == i], PACKS, fx=config.CORPUS.get("fx"))
-                d = d.dropna(subset=["value_norm"])
+                d = d.dropna(subset=["value_norm"]).set_index("company")
+                d = d.loc[[c for c in peers if c in d.index]].reset_index()
                 if d.empty:
                     continue
                 fig.add_trace(bars(d, d.unit_norm.iloc[0], value_col="value_norm"), row=1, col=k)
@@ -465,15 +467,16 @@ with tab_trend:
             if dc.unit.nunique() > 1:
                 dc = dc[dc.unit == dc.unit.mode().iloc[0]]
             fig.add_trace(go.Scatter(
-                x=dc.period, y=dc.value, mode="lines+markers", name=c,
+                x=dc.period.astype(int), y=dc.value, mode="lines+markers", name=c,
                 line=dict(color=color(c, highlight), width=2), marker=dict(size=8),
                 customdata=dc[["page", "quote"]].fillna("").values,
                 hovertemplate=f"<b>{esc(c)}</b> %{{x}}: %{{y:,}}<br>PDF page %{{customdata[0]}}<extra></extra>"))
             last = dc.iloc[-1]
-            fig.add_annotation(x=last.period, y=last.value, text=f" {esc(c)}", showarrow=False, xanchor="left",
+            fig.add_annotation(x=int(last.period), y=last.value, text=f" {esc(c)}", showarrow=False, xanchor="left",
                                font=dict(color=INK, size=12))
         style_fig(fig, 420).update_layout(showlegend=len(peers) > 4, margin=dict(t=20, b=10, l=10, r=90))
-        fig.update_xaxes(type="category", title="Fiscal year (ending)")
+        # A numeric year axis keeps gaps honest: 2022 -> 2025 is three years wide.
+        fig.update_xaxes(type="linear", dtick=1, tickformat="d", title="Fiscal year (ending)")
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
         st.markdown("<div class='lead'>Each point is a value verified on its page; hover for the page. Periods are "
                     "labelled by the year the fiscal year ends. Different companies may end their year in "

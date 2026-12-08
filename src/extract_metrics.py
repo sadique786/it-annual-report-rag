@@ -197,8 +197,10 @@ def _unit_for(kind, ctx, page_text, prose=False, pct=None, after="", before=""):
     if kind == "per_share":
         if big:
             return None
-        if not prose or re.search(r"(?:₹|rs\.?|inr)\s?$", before, re.I) or re.match(r"\s?per (?:equity )?share", after, re.I):
-            return "INR per share"
+        cur = "USD" if re.search(r"(?:us\$|usd|\$)\s?$", before, re.I) else "INR"
+        if not prose or re.search(r"(?:₹|rs\.?|inr|us\$|usd|\$)\s?$", before, re.I) or \
+                re.match(r"\s?per (?:equity )?share", after, re.I):
+            return f"{cur} per share"
         return None
     if kind == "count":
         if big or re.match(r"\s?(?:per cent|years?|months?|days?|countries|nations|offices|cities)\b", after, re.I):
