@@ -9,13 +9,18 @@ A retrieval-augmented generation (RAG) system that compares the FY2025-26 annual
 
 ## Run steps
 
+Tested with Python 3.13 on macOS (Apple silicon) and Linux. Python 3.10 or newer is required.
+
 ```bash
-python -m venv .venv && source .venv/bin/activate
+git clone https://github.com/sadique786/it-annual-report-rag.git && cd it-annual-report-rag
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Put the three PDFs in reports/ (names as in src/config.py)
-# 2. Extract pages and chunk them (≈5 s)
-python src/ingest.py
+# 1-2. OPTIONAL on a fresh clone: the PDFs are not in git (≈41 MB), but the extracted
+#      text IS (data/pages.jsonl, data/chunks.jsonl), so you can skip straight to step 3.
+#      To re-extract, download the PDFs listed in the source register into reports/
+#      (file names as in src/config.py), then:
+python src/ingest.py                 # without PDFs it just tells you to skip it
 # 3. Build the BM25 + vector indexes (≈1-3 min; downloads bge-small on first run,
 #    falls back to LSA automatically if offline)
 python src/build_index.py
@@ -23,16 +28,16 @@ python src/build_index.py
 python scripts/verify_metrics.py
 # 5. (optional) Pick an answer engine; without one the app gives extractive answers
 #    a) Local LLM, fully offline (no key): install Ollama from https://ollama.com, then
-ollama pull qwen2.5:7b-instruct      # ~4.7 GB; on 8 GB RAM use qwen2.5:3b-instruct and
-                                     # export OLLAMA_MODEL=qwen2.5:3b-instruct
+ollama pull qwen2.5:7b-instruct      # ~4.7 GB; or qwen2.5:3b-instruct (~1.9 GB) - the app
+                                     # uses whichever qwen2.5 size is installed
 #    b) Claude (cloud):
 ant auth login            # or: export ANTHROPIC_API_KEY=...
-#    Choose in the app sidebar, or with RAG_LLM=auto|claude|ollama|extractive
+#    Choose in the app sidebar; RAG_LLM=auto|claude|ollama|extractive sets the sidebar default
 # 6. Launch
 streamlit run app.py
 # Evaluate retrieval, citations and refusals
 python eval/run_eval.py            # add: ollama | claude | extractive, --split holdout
-pytest -q                          # 15 unit tests
+pytest -q                          # 29 unit + integration tests
 ```
 
 Command-line Q&A: `RAG_LLM=ollama python src/answer.py "What was TCS's operating margin?"`
@@ -69,7 +74,7 @@ data/metrics.csv (value, page, exact quote) ──► verify_metrics.py ──�
 | Hybrid retrieval | `src/retrieve.py` | Company-aware filtering plus Reciprocal Rank Fusion of the two rankings. |
 | Query expansion | `src/textutil.py` | Light stemming plus a small domain thesaurus maps how people ask ("staff turnover", "who audits", "how much money") to how reports write ("attrition", "statutory auditor", "revenue"). |
 | Refusals | `src/answer.py` | Gate 0: scope rules (other companies, share prices, advice, forecasts, years outside the reports). Gate 1: the key terms, or their synonyms, must appear together in one passage. Gate 2: the LLM's NOT_FOUND. In no-LLM mode there's also a sentence-level gate. |
-| Verification | `src/answer.py` | Check A: every `[S#]` must be a source we sent. Check B (**number grounding**): every number in a sentence must appear on the page that sentence cites. Failing sentences are removed and shown to the user; if none survive, the system refuses. |
+| Verification | `src/answer.py` | Check A: every `[S#]` must be a source we sent. Check B (**per-sentence grounding**): every factual sentence needs its own valid citation, and every number in it must appear on the page it cites. Failing sentences are removed and shown to the user; if none survive, the system refuses. *Limitation:* this proves a number is on the cited page, not that it belongs to the metric the sentence names. |
 | Generation | `src/answer.py`, `src/llm.py` | Claude or a local Ollama model answers only from numbered sources. `[S#]` markers are mapped back to company and page. |
 | Fallback | `src/answer.py` | Without an LLM, the answer is the top-scoring sentences quoted verbatim with pages (brief, Assumption 3). |
 | Chart | `app.py`, `data/metrics.csv` | Hand-picked values, each with an exact quote that is checked by `scripts/verify_metrics.py`. |
@@ -106,9 +111,11 @@ What the numbers show:
 
 | Company | Title | Fiscal year | URL | Download date |
 |---|---|---|---|---|
-| TCS | Integrated Annual Report 2025-26 | FY2025-26 | https://www.tcs.com/investor-relations (NSE filing, 15-May-2026) | _fill in_ |
-| Infosys | Integrated Annual Report 2025-26 (revised) | FY2025-26 | https://www.infosys.com/investors.html (NSE filing, 30-May-2026) | _fill in_ |
-| HCLTech | Integrated Annual Report 2025-26 | FY2025-26 | https://www.hcltech.com/investors (NSE filing, 20-Jul-2026) | _fill in_ |
+| TCS | Integrated Annual Report 2025-26 (cover letter to NSE/BSE dated 15-May-2026) | FY2025-26 | IR: https://www.tcs.com/investor-relations · NSE: https://www.nseindia.com/get-quotes/equity?symbol=TCS (Corporate filings → Annual reports) | _fill in_ |
+| Infosys | Integrated Annual Report 2025-26, revised (letter dated 30-May-2026) | FY2025-26 | IR: https://www.infosys.com/investors.html · NSE: https://www.nseindia.com/get-quotes/equity?symbol=INFY | _fill in_ |
+| HCLTech | Integrated Annual Report 2025-26 (letter dated 20-Jul-2026) | FY2025-26 | IR: https://www.hcltech.com/investors · NSE: https://www.nseindia.com/get-quotes/equity?symbol=HCLTECH | _fill in_ |
+
+_Replace the IR links with the exact PDF URLs you downloaded from, and fill in the dates. File names stay as in `src/config.py`._
 
 ## Record of failed attempts
 
@@ -122,6 +129,7 @@ What the numbers show:
 8. **A Claude API key and the Ollama model download weren't available in the build sandbox.** We tested the Ollama code path against a mock server that mimics `/api/chat`, covering a cited answer, an uncited answer (refused) and NOT_FOUND (refused). Re-run the eval on a real model.
 9. **Paraphrases were refused, and dates were ignored (iteration 3 stress test).** "Staff turnover", "how much money did HCLTech make" and "who audits TCS" were refused, while "TCS revenue in 2019" got an unrelated quote. We added the thesaurus, consistent stemming ("approve" and "approved" had been stemmed differently, which broke one question), a years-in-scope rule and a sentence-level gate. False refusals on the test split fell from 6 to 0.
 10. **A stemming bug.** "approve" became `approve` but "approved" became `approv`, so the two never matched. The fix also drops a trailing "e". A unit test now guards it.
+11. **An external code review (iteration 4) found six gaps, all fixed with tests.** (a) A sentence with *no* citation could slip through if another sentence was cited; now every factual sentence needs its own citation. (b) "Compare Wipro and TCS" wasn't refused because TCS was also named. (c) The sidebar ignored `RAG_LLM`. (d) `ant auth login` profiles weren't detected. (e) A fresh clone failed at `ingest.py` because the PDFs aren't in git. (f) "money" had no synonym.
 
 ## Team contributions
 

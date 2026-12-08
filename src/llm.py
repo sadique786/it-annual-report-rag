@@ -21,6 +21,7 @@ import json
 import os
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 from config import LLM_MODEL
 
@@ -30,8 +31,13 @@ BACKENDS = ["auto", "claude", "ollama", "extractive"]
 
 
 def claude_available() -> bool:
-    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
-                or os.environ.get("RAG_FORCE_LLM"))
+    """Env-var credentials, or a profile saved by `ant auth login`
+    (stored under ~/.config/anthropic/, which the SDK reads automatically)."""
+    if any(os.environ.get(v) for v in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN",
+                                       "ANTHROPIC_PROFILE", "RAG_FORCE_LLM")):
+        return True
+    cfg = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "anthropic"
+    return cfg.is_dir() and any(cfg.rglob("*"))
 
 
 def _installed_models():
@@ -56,8 +62,14 @@ def ollama_available() -> bool:
     return False
 
 
+def default_choice() -> str:
+    """The RAG_LLM environment variable, if valid, else 'auto'."""
+    env = os.environ.get("RAG_LLM", "auto").lower()
+    return env if env in BACKENDS else "auto"
+
+
 def resolve_backend(choice: str | None = None) -> str:
-    choice = (choice or os.environ.get("RAG_LLM", "auto")).lower()
+    choice = (choice or default_choice()).lower()
     if choice != "auto":
         return choice
     if claude_available():

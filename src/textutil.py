@@ -48,7 +48,7 @@ THESAURUS = [
     (r"\bearn(?:ed|s|ings)? per (?:equity )?share\b", "eps"),
     (r"\bstaff turnover\b|\bturnover\b|\bquit\b|\bleav(?:e|ing)\b", "attrition turnover"),
     (r"\bpeople work\b|\bstaff\b|\bworkers?\b|\bpeople\b", "employees"),
-    (r"\bmake\b|\bmade\b|\bearn(?:ed|s)?\b(?! per)|\bsales\b|\btop ?line\b", "revenue income"),
+    (r"\bmoney\b|\bmake\b|\bmade\b|\bearn(?:ed|s)?\b(?! per)|\bsales\b|\btop ?line\b", "revenue income"),
     (r"\bprofit\b", "income profit"),
     (r"\bwho audits\b|\baudits\b", "statutory auditor"),
     (r"\bwho (?:leads|runs|heads)\b|\bboss\b|\bhead of\b", "ceo"),

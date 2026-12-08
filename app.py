@@ -56,7 +56,7 @@ if not (Path(__file__).parent / "data/index/bm25.pkl").exists():
 # ----------------------------------------------------------------- sidebar
 with st.sidebar:
     st.header("Answer engine")
-    choice = st.radio("LLM backend", llm.BACKENDS, index=0,
+    choice = st.radio("LLM backend", llm.BACKENDS, index=llm.BACKENDS.index(llm.default_choice()),
                       format_func=lambda b: {"auto": "Auto (best available)",
                                              "claude": "Claude (cloud API)",
                                              "ollama": "Local LLM (Ollama)",
@@ -67,7 +67,8 @@ with st.sidebar:
         st.warning(f"Ollama is not running or `{llm.OLLAMA_MODEL}` is not pulled. "
                    f"Run `ollama pull {llm.OLLAMA_MODEL}`. Falling back to extractive.")
     if backend == "claude" and not llm.claude_available():
-        st.warning("No Claude credentials found (`ant auth login` or ANTHROPIC_API_KEY).")
+        st.warning("No Claude credentials found. Run `ant auth login` or set ANTHROPIC_API_KEY. "
+                   "Until then answers fall back to extractive mode.")
 
 
 def show_answer(a, compact=False):

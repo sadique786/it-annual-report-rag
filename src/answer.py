@@ -8,9 +8,12 @@ Refusal / verification layers, in order:
   Gate 2  the LLM itself may answer NOT_FOUND.
   Check A citation validation: every [S#] must be a source we sent; an answer
           with no valid citation becomes a refusal.
-  Check B number grounding: every number in a sentence must literally occur
-          in the source(s) that sentence cites.  Sentences that fail are
-          removed (and reported); if nothing survives, we refuse.
+  Check B per-sentence grounding: every factual sentence must carry its own
+          valid citation, and every number in it must literally occur in the
+          source(s) that sentence cites.  Sentences that fail are removed
+          (and shown to the user); if nothing survives, we refuse.
+          Limitation: this proves the number is ON the cited page, not that it
+          belongs to the metric the sentence names.
           This catches the classic small-model error of citing the right
           page but mistyping 13.7 as 17.3.
 
@@ -106,9 +109,10 @@ def scope_check(question, r):
         return (NOT_FOUND + " Share prices, forecasts and investment advice are outside "
                 "what the annual reports disclose.")
     named = re.findall(OTHER_COMPANIES, ql)
-    if named and not re.search(r"\b(tcs|tata consultancy|infosys|hcl)", ql):
+    if named:   # refuse even when a covered company is ALSO named ("Wipro vs TCS")
         return (NOT_FOUND + f" This system only covers the TCS, Infosys and HCLTech "
-                f"FY2025-26 reports, not {named[0].title()}.")
+                f"FY2025-26 reports, not {named[0].title()}. Ask about the covered "
+                "companies on their own.")
     years = [int(y) for y in re.findall(r"\b(?:fy\s?)?(20\d\d|19\d\d)\b", ql)]
     if any(y < REPORT_YEARS[0] or y > REPORT_YEARS[1] for y in years) or (
             re.search(r"\bwill\b", ql) and any(y > 2026 for y in years)):
@@ -166,6 +170,12 @@ def _nums(text):
     return out
 
 
+def _is_connective(sent):
+    """Lines that state no fact: headings, 'Here is the comparison:' intros."""
+    s = sent.strip().lstrip("#*-• ").strip()
+    return (not s or s.endswith(":") or len(s.split()) <= 3) and not NUM.search(s)
+
+
 def ground_numbers(text, sources):
     """Check B. Returns (kept_text, removed_sentences)."""
     kept, removed = [], []
@@ -174,7 +184,13 @@ def ground_numbers(text, sources):
             continue
         refs = [int(n) for n in re.findall(r"\[S(\d+)\]", sent) if 1 <= int(n) <= len(sources)]
         nums = _nums(re.sub(r"\[S\d+\]", "", sent))
-        if refs and nums:
+        if not refs:
+            if _is_connective(sent):
+                kept.append(sent.strip())
+            else:                                   # factual sentence without its own citation
+                removed.append(re.sub(r"\[S\d+\]", "", sent).strip() + "  (no citation)")
+            continue
+        if nums:
             src_nums = set().union(*(_nums(sources[i - 1]["text"]) for i in refs))
             if not nums <= src_nums:
                 removed.append(re.sub(r"\[S\d+\]", "", sent).strip())
@@ -197,7 +213,7 @@ def _llm_answer(question, sources, cov, backend) -> Answer:
     text, removed = ground_numbers(text, sources)                           # Check B
     valid = sorted({int(n) for n in re.findall(r"\[S(\d+)\]", text) if 1 <= int(n) <= len(sources)})
     if not valid:                                                           # Check A
-        why = ("its numbers did not match the cited pages" if removed
+        why = ("no sentence could be verified against its cited page" if removed
                else "the model produced no verifiable citation")
         return Answer(f"{NOT_FOUND} ({why})", refused=True, mode=backend, coverage=cov,
                       sources=sources, removed=removed)

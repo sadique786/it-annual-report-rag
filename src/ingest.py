@@ -99,6 +99,15 @@ def chunk_pages(pages):
 
 
 if __name__ == "__main__":
+    missing = [r["file"] for r in REPORTS if not (REPORTS_DIR / r["file"]).exists()]
+    if missing:
+        have = PAGES_FILE.exists() and CHUNKS_FILE.exists()
+        print(f"Missing PDFs in {REPORTS_DIR}: {', '.join(missing)}.\n"
+              + ("data/pages.jsonl and data/chunks.jsonl are already in the repo, so you can "
+                 "skip this step and run: python src/build_index.py" if have else
+                 "Download them (see the source register in README.md) and run again."),
+              file=sys.stderr)
+        sys.exit(0 if have else 1)
     pages = extract_pages()
     chunks = chunk_pages(pages)
     print(f"{len(pages)} pages -> {len(chunks)} chunks", file=sys.stderr)
