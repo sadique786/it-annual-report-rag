@@ -1,18 +1,22 @@
 """Step 5: grounded answering with citations and honest refusals.
 
-Two refusal gates:
-  Gate 1 (before the LLM): if the retrieved evidence doesn't even contain
-          most of the question's key words, refuse.  Cheap and deterministic.
-  Gate 2 (inside the LLM): the system prompt says "use ONLY the sources; if
-          they do not contain the answer reply NOT_FOUND".
-And one post-check:
-  Citation validation: every [S#] the model cites must be one of the
-          sources we sent.  An answer with zero valid citations is turned
-          into a refusal - an uncited claim is a guess.
+Refusal / verification layers, in order:
+  Gate 0  scope rules from the brief: other companies, share-price targets,
+          investment advice, forecasts, and years outside the reports' window.
+  Gate 1  evidence coverage: the question's key words (or their synonyms)
+          must appear TOGETHER in at least one retrieved passage.
+  Gate 2  the LLM itself may answer NOT_FOUND.
+  Check A citation validation: every [S#] must be a source we sent; an answer
+          with no valid citation becomes a refusal.
+  Check B number grounding: every number in a sentence must literally occur
+          in the source(s) that sentence cites.  Sentences that fail are
+          removed (and reported); if nothing survives, we refuse.
+          This catches the classic small-model error of citing the right
+          page but mistyping 13.7 as 17.3.
 
-If no Claude credentials are available we fall back to an *extractive*
-answer: the highest-scoring sentences, quoted verbatim with their pages
-(explicitly allowed by Assumption 3 of the brief).
+Without an LLM we answer *extractively*: the best sentences, quoted verbatim
+with their pages (Assumption 3 of the brief), with a sentence-level gate so
+an unrelated sentence is never presented as an answer.
 
 Author: Sadique
 """
@@ -22,15 +26,17 @@ from dataclasses import dataclass, field
 
 import llm
 from retrieve import get_retriever
-from textutil import tokenize
+from textutil import expand_query, tokenize
 
 NOT_FOUND = "Not found in the reports."
 MIN_COVERAGE = 0.6
+MIN_SENTENCE_COVERAGE = 0.6
+REPORT_YEARS = (2021, 2027)   # reports describe FY2025-26 with up to 5 years of history
 
-# Scope rules straight from the brief: other companies, share-price
-# prediction and investment advice are out of scope.
-OTHER_COMPANIES = r"\b(wipro|tech ?mahindra|ltimindtree|lti|mphasis|persistent|coforge|accenture|cognizant|capgemini|ibm|hexaware)\b"
-OUT_OF_SCOPE = r"\b(share|stock) price (target|forecast|prediction)|\bpredict|\bforecast|\bshould i (buy|sell|invest)|\btarget price\b|\bbuy or sell\b"
+OTHER_COMPANIES = (r"\b(wipro|tech ?mahindra|ltimindtree|lti|mphasis|persistent|coforge|accenture|"
+                   r"cognizant|capgemini|ibm|hexaware)\b")
+OUT_OF_SCOPE = (r"\b(share|stock) price\b|\bpredict|\bforecast|\bshould i (buy|sell|invest)|"
+                r"\btarget price\b|\bbuy or sell\b|\bnext year\b|\bin the future\b")
 
 SYSTEM_PROMPT = """You answer questions about the FY2025-26 annual reports of three Indian IT \
 companies (TCS, Infosys, HCLTech) using ONLY the numbered sources provided.
@@ -38,7 +44,8 @@ companies (TCS, Infosys, HCLTech) using ONLY the numbered sources provided.
 Rules:
 - Every factual sentence must end with one or more citations like [S2] or [S1][S4].
 - Use only facts stated in the sources. Do not use outside knowledge, news, or estimates.
-- Quote numbers exactly as written, with their units (e.g. "₹ crore", "US$ million", "%").
+- Copy numbers exactly as written in the source, with their units (e.g. "₹ crore", "US$", "%"). \
+Do not round, convert or calculate.
 - If several companies are asked about, answer for each and say plainly if one is missing.
 - If the sources do not contain the answer, reply with exactly: NOT_FOUND
 - Be concise: at most 6 sentences or a short bullet list."""
@@ -47,35 +54,80 @@ Rules:
 @dataclass
 class Answer:
     text: str
-    citations: list = field(default_factory=list)   # dicts: company, title, page, quote
+    citations: list = field(default_factory=list)   # dicts: company, title, page, printed, quote
     refused: bool = False
     mode: str = "extractive"                         # claude | ollama | extractive | gate
     coverage: float = 0.0
     sources: list = field(default_factory=list)
+    removed: list = field(default_factory=list)      # sentences dropped by number grounding
 
 
-def _cite(chunk, quote=None):
-    return {"company": chunk["company"], "title": chunk["title"], "page": chunk["page"],
-            "quote": (quote or chunk["text"])[:300]}
+def page_ref(src) -> str:
+    """'TCS p.41 (printed 70)' - PDF page first, printed page when known."""
+    p = f"{src['company']} p.{src['page']}"
+    return p + (f" (printed {src['printed']})" if src.get("printed") else "")
+
+
+def _cite(src, quote=None):
+    return {"company": src["company"], "title": src["title"], "page": src["page"],
+            "printed": src.get("printed"), "quote": (quote or src["text"])[:300]}
+
+
+def merge_by_page(hits):
+    """Several chunks of the same page become ONE source, so the model and the
+    user see one citation per page instead of 'p.31, p.31, p.31'."""
+    pages, order = {}, []
+    for h in hits:
+        key = (h.chunk["company"], h.chunk["page"])
+        if key not in pages:
+            pages[key] = dict(h.chunk, parts=[h.chunk])
+            order.append(key)
+        else:
+            pages[key]["parts"].append(h.chunk)
+    merged = []
+    for key in order:
+        src = pages[key]
+        parts = sorted(src.pop("parts"), key=lambda c: c["id"])
+        text = parts[0]["text"]
+        for p in parts[1:]:                       # remove the 50-word overlap
+            words = p["text"].split()
+            tail = " ".join(text.split()[-60:])
+            k = next((i for i in range(min(60, len(words)), 0, -1)
+                      if " ".join(words[:i]) in tail), 0)
+            text += " " + " ".join(words[k:])
+        src["text"] = text
+        merged.append(src)
+    return merged
+
+
+def scope_check(question, r):
+    ql = question.lower()
+    if re.search(OUT_OF_SCOPE, ql):
+        return (NOT_FOUND + " Share prices, forecasts and investment advice are outside "
+                "what the annual reports disclose.")
+    named = re.findall(OTHER_COMPANIES, ql)
+    if named and not re.search(r"\b(tcs|tata consultancy|infosys|hcl)", ql):
+        return (NOT_FOUND + f" This system only covers the TCS, Infosys and HCLTech "
+                f"FY2025-26 reports, not {named[0].title()}.")
+    years = [int(y) for y in re.findall(r"\b(?:fy\s?)?(20\d\d|19\d\d)\b", ql)]
+    if any(y < REPORT_YEARS[0] or y > REPORT_YEARS[1] for y in years) or (
+            re.search(r"\bwill\b", ql) and any(y > 2026 for y in years)):
+        return (NOT_FOUND + " The reports cover fiscal 2025-26 (with a few years of history); "
+                "they say nothing about that year.")
+    return None
 
 
 def answer(question: str, backend: str | None = None, companies: list | None = None) -> Answer:
     """companies: force retrieval to these companies (used by compare view)."""
     r = get_retriever()
-    ql = question.lower()
-    if re.search(OUT_OF_SCOPE, ql):
-        return Answer(NOT_FOUND + " Share-price predictions and investment advice are outside "
-                      "what the annual reports disclose.", refused=True, mode="gate")
-    named = re.findall(OTHER_COMPANIES, ql)
-    if named and r.detect_companies(question) == list(r.company_idx) and not re.search(
-            r"\b(tcs|infosys|hcl)", ql):
-        return Answer(NOT_FOUND + f" This system only covers the TCS, Infosys and HCLTech "
-                      f"FY2025-26 reports, not {named[0].title()}.", refused=True, mode="gate")
+    msg = scope_check(question, r)                                 # Gate 0
+    if msg:
+        return Answer(msg, refused=True, mode="gate")
     hits, companies = r.search(question, companies=companies)
     cov = r.coverage(question, hits)
-    sources = [h.chunk for h in hits]
+    sources = merge_by_page(hits)
 
-    if cov < MIN_COVERAGE:                       # Gate 1
+    if cov < MIN_COVERAGE:                                         # Gate 1
         return Answer(NOT_FOUND, refused=True, mode="gate", coverage=cov, sources=sources)
 
     backend = llm.resolve_backend(backend)
@@ -89,66 +141,122 @@ def answer(question: str, backend: str | None = None, companies: list | None = N
 
 def compare(question: str, backend: str | None = None) -> dict:
     """'Compare all three': run the same question once per company so each
-    gets its own retrieval budget, its own refusal decision and its own
-    citations.  A missing fact for one company shows up as 'not found' in
-    that column instead of being silently skipped in a merged answer."""
+    gets its own retrieval budget, refusal decision and citations.  Runs the
+    three in parallel threads (LLM calls are I/O-bound)."""
+    from concurrent.futures import ThreadPoolExecutor
+
     from config import COMPANIES
-    return {c: answer(question, backend=backend, companies=[c]) for c in COMPANIES}
+    get_retriever()   # load once before threads start
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        futs = {c: ex.submit(answer, question, backend, [c]) for c in COMPANIES}
+    return {c: f.result() for c, f in futs.items()}
+
+
+# ----------------------------------------------------------------- LLM path
+NUM = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?")
+
+
+def _nums(text):
+    out = set()
+    for n in NUM.findall(text):
+        try:
+            out.add(float(n.replace(",", "")))
+        except ValueError:
+            pass
+    return out
+
+
+def ground_numbers(text, sources):
+    """Check B. Returns (kept_text, removed_sentences)."""
+    kept, removed = [], []
+    for sent in re.split(r"(?<=[.!?\]])\s+(?=[A-Z₹\-•*])|\n+", text):
+        if not sent.strip():
+            continue
+        refs = [int(n) for n in re.findall(r"\[S(\d+)\]", sent) if 1 <= int(n) <= len(sources)]
+        nums = _nums(re.sub(r"\[S\d+\]", "", sent))
+        if refs and nums:
+            src_nums = set().union(*(_nums(sources[i - 1]["text"]) for i in refs))
+            if not nums <= src_nums:
+                removed.append(re.sub(r"\[S\d+\]", "", sent).strip())
+                continue
+        kept.append(sent.strip())
+    return "\n".join(kept), removed
 
 
 def _llm_answer(question, sources, cov, backend) -> Answer:
-    ctx = "\n\n".join(f"[S{i+1}] {c['company']} | {c['title']} | page {c['page']}\n{c['text']}"
+    ctx = "\n\n".join(f"[S{i+1}] {page_ref(c)} | {c['title']}\n{c['text']}"
                       for i, c in enumerate(sources))
     try:
         text = llm.generate(backend, SYSTEM_PROMPT, f"Sources:\n{ctx}\n\nQuestion: {question}")
     except llm.LLMRefusal:
         return Answer(NOT_FOUND, refused=True, mode=backend, coverage=cov, sources=sources)
 
-    if "NOT_FOUND" in text and len(re.sub(r"\[S\d+\]", "", text)) < 60:   # Gate 2
+    if "NOT_FOUND" in text and len(re.sub(r"\[S\d+\]", "", text)) < 60:      # Gate 2
         return Answer(NOT_FOUND, refused=True, mode=backend, coverage=cov, sources=sources)
 
-    # Citation validation: keep only [S#] that point at a source we sent.
-    used = sorted({int(n) for n in re.findall(r"\[S(\d+)\]", text)})
-    valid = [n for n in used if 1 <= n <= len(sources)]
-    if not valid:
-        return Answer(NOT_FOUND + " (the model produced no verifiable citation)",
-                      refused=True, mode=backend, coverage=cov, sources=sources)
-    text = re.sub(r"\[S(\d+)\]",
-                  lambda m: (f"[{sources[int(m.group(1))-1]['company']} p.{sources[int(m.group(1))-1]['page']}]"
-                             if 1 <= int(m.group(1)) <= len(sources) else ""), text)
-    cites = [_cite(sources[n - 1]) for n in valid]
-    return Answer(text, cites, mode=backend, coverage=cov, sources=sources)
+    text, removed = ground_numbers(text, sources)                           # Check B
+    valid = sorted({int(n) for n in re.findall(r"\[S(\d+)\]", text) if 1 <= int(n) <= len(sources)})
+    if not valid:                                                           # Check A
+        why = ("its numbers did not match the cited pages" if removed
+               else "the model produced no verifiable citation")
+        return Answer(f"{NOT_FOUND} ({why})", refused=True, mode=backend, coverage=cov,
+                      sources=sources, removed=removed)
+    text = re.sub(r"\[S(\d+)\]", lambda m: (f"[{page_ref(sources[int(m.group(1)) - 1])}]"
+                  if 1 <= int(m.group(1)) <= len(sources) else ""), text)
+    return Answer(text, [_cite(sources[n - 1]) for n in valid], mode=backend, coverage=cov,
+                  sources=sources, removed=removed)
 
 
+# ----------------------------------------------------------- extractive path
 def _split_sentences(text):
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z₹(])", text) if len(s.split()) >= 5]
 
 
+def _window(sentence, terms, size=45):
+    """Long table-like 'sentences' are trimmed to the 45 words around the
+    densest cluster of query terms."""
+    words = sentence.split()
+    if len(words) <= size + 10:
+        return sentence
+    hits = [i for i, w in enumerate(words) if set(tokenize(w)) & terms]
+    if not hits:
+        return " ".join(words[:size]) + " …"
+    best = max(range(len(words)), key=lambda s: sum(s <= h < s + size for h in hits))
+    return ("… " if best else "") + " ".join(words[best:best + size]) + " …"
+
+
 def _extractive_answer(question, sources, cov, r) -> Answer:
-    """Score every sentence by IDF-weighted overlap with the question."""
-    q = set(tokenize(question))
+    """Score every sentence by IDF-weighted overlap with the (expanded) question."""
+    ignore = {"tcs", "infosys", "hcltech", "hcl", "tata", "consultancy"}
+    base = [t for t in set(tokenize(question)) if t not in ignore and len(t) > 2]
+    qtoks, syn = expand_query(question)
+    q_all = set(qtoks) - ignore
     idf = r.bm25.idf
+    w = {t: max(idf.get(t, 8.0), 0.5) for t in base}
     scored = []
     for c in sources:
         for s in _split_sentences(c["text"]):
             st = set(tokenize(s))
-            score = sum(max(idf.get(t, 0), 0) for t in q & st)
+            covered = sum(w[t] for t in base if t in st or syn.get(t, set()) & st)
+            sent_cov = covered / sum(w.values()) if w else 1.0
+            score = sum(max(idf.get(t, 0), 0) for t in q_all & st)
             if re.search(r"\d", s):            # numeric questions usually want numbers
                 score *= 1.15
-            scored.append((score / math.sqrt(len(st) + 5), s, c))
+            scored.append((score / math.sqrt(len(st) + 5), sent_cov, s, c))
     scored.sort(key=lambda x: x[0], reverse=True)
     picked, seen_co, seen_txt = [], {}, set()
-    for score, s, c in scored:
-        if score <= 0 or seen_co.get(c["company"], 0) >= 2 or s in seen_txt:
+    for score, sent_cov, s, c in scored:
+        if (score <= 0 or sent_cov < MIN_SENTENCE_COVERAGE or s in seen_txt
+                or seen_co.get(c["company"], 0) >= 2):
             continue
         seen_txt.add(s)
-        picked.append((s, c))
+        picked.append((_window(s, q_all), c))
         seen_co[c["company"]] = seen_co.get(c["company"], 0) + 1
         if len(picked) >= 4:
             break
-    if not picked:
+    if not picked:     # sentence-level gate: no single sentence actually answers it
         return Answer(NOT_FOUND, refused=True, mode="extractive", coverage=cov, sources=sources)
-    lines = [f"- \"{s}\" [{c['company']} p.{c['page']}]" for s, c in picked]
+    lines = [f"- \"{s}\" [{page_ref(c)}]" for s, c in picked]
     return Answer("Relevant passages from the reports:\n" + "\n".join(lines),
                   [_cite(c, s) for s, c in picked], mode="extractive", coverage=cov,
                   sources=sources)
@@ -159,4 +267,6 @@ if __name__ == "__main__":
     a = answer(" ".join(sys.argv[1:]))
     print(f"[{a.mode}, coverage={a.coverage:.2f}]\n{a.text}")
     for c in a.citations:
-        print(f"  - {c['company']} | {c['title']} | page {c['page']}")
+        print(f"  - {page_ref(c)} | {c['title']}")
+    for s in a.removed:
+        print(f"  ! removed (number not on cited page): {s}")

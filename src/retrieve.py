@@ -25,7 +25,7 @@ from functools import lru_cache
 import numpy as np
 
 from config import CHUNKS_FILE, COMPANIES, EMBED_MODEL, INDEX_DIR
-from textutil import tokenize
+from textutil import expand_query, tokenize
 
 ALIASES = {
     "TCS": ["tcs", "tata consultancy"],
@@ -80,9 +80,10 @@ class Retriever:
     def search(self, question: str, k_single: int = 16, k_multi: int = 6, pool: int = 60,
                companies: list | None = None):
         companies = companies or self.detect_companies(question)
-        qtoks = tokenize(question)
+        qtoks, _ = expand_query(question)          # original words + thesaurus synonyms
+        extra = [t for t in qtoks if t not in tokenize(question)]
         bm25_all = self.bm25.get_scores(qtoks)
-        dense_all = self.vecs @ self.embed_query(question)
+        dense_all = self.vecs @ self.embed_query(question + (" " + " ".join(extra) if extra else ""))
 
         hits = []
         for c in companies:
@@ -110,17 +111,19 @@ class Retriever:
         we refuse instead of letting the LLM improvise.
         """
         ignore = {c.lower() for c in COMPANIES} | {n for v in ALIASES.values() for n in v}
+        _, syn = expand_query(question)
         q = [t for t in set(tokenize(question)) if t not in ignore and len(t) > 2]
         if not q:
             return 1.0
         # IDF-weighted, and measured on the single best chunk: the key terms
         # must appear TOGETHER, not scattered over 12 unrelated passages.
+        # A term also counts as covered if one of its thesaurus synonyms is there.
         idf = self.bm25.idf
-        w = {t: max(idf.get(t, idf.get(t.rstrip("s"), 8.0)), 0.5) for t in q}
+        w = {t: max(idf.get(t, 8.0), 0.5) for t in q}
         best = 0.0
         for h in hits:
             ev = set(tokenize(h.chunk["text"]))
-            got = sum(w[t] for t in q if t in ev or t.rstrip("s") in ev)
+            got = sum(w[t] for t in q if t in ev or syn.get(t, set()) & ev)
             best = max(best, got / sum(w.values()))
         return best
 

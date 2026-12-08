@@ -15,6 +15,7 @@ chunk maps to exactly one citable page.
 
 Author: Sadique
 """
+import collections
 import json
 import re
 import sys
@@ -27,8 +28,8 @@ from config import CHUNK_OVERLAP, CHUNK_WORDS, CHUNKS_FILE, DATA, PAGES_FILE, RE
 def clean(text: str) -> str:
     text = text.replace("￾", "").replace("­", "").replace("\r", "\n")
     text = text.replace("`", "₹")      # Infosys font encodes the rupee sign as a backtick
-    # TCS font encodes the rupee sign as "H": "(H crore)", "H2,55,324 crore"
-    text = re.sub(r"\bH(?=\s?(?:crore|lakh|[\d,.]+\s?(?:crore|lakh)))", "₹", text)
+    # TCS font encodes the rupee sign as "H": "(H crore)", "H2,55,324 crore", "H 31/-"
+    text = re.sub(r"\bH(?=\s?(?:crore|lakh|[\d,.]+\s?(?:crore|lakh)|\d[\d,.]*/-))", "₹", text)
     text = re.sub(r"-\n(?=[a-z])", "", text)        # re-join hyphenated words
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
@@ -40,15 +41,41 @@ def extract_pages():
     rows = []
     for rep in REPORTS:
         pdf = pdfium.PdfDocument(str(REPORTS_DIR / rep["file"]))
+        company_rows = []
         for i in range(len(pdf)):
+            w, h = pdf[i].get_size()
             text = clean(pdf[i].get_textpage().get_text_range())
-            rows.append({**{k: rep[k] for k in ("company", "title", "fy")},
-                         "page": i + 1, "text": text})
-        print(f"{rep['company']}: {len(pdf)} pages", file=sys.stderr)
+            company_rows.append({**{k: rep[k] for k in ("company", "title", "fy")},
+                                 "page": i + 1, "spread": w > h, "text": text})
+        add_printed_labels(company_rows)
+        rows += company_rows
+        n = sum(r["printed"] is not None for r in company_rows)
+        print(f"{rep['company']}: {len(pdf)} pages, printed page number found on {n}", file=sys.stderr)
     with open(PAGES_FILE, "w") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     return rows
+
+
+def add_printed_labels(rows):
+    """Find the page number printed on each page (often differs from the PDF
+    page index: covers, inserts, two-page spreads).  A number in the page's
+    header/footer is accepted only if the offset (printed - pdf) agrees with
+    at least 3 neighbouring pages - a single stray "12" is not trusted.
+    Spreads (landscape pages holding two printed pages) get no label."""
+    def candidates(t):
+        edge = t[:120] + " " + t[-120:]
+        return {int(x) for x in re.findall(r"(?<![\d,.₹])(\d{1,3})(?![\d,.%])", edge) if 0 < int(x) <= 700}
+    offs = [{c - r["page"] for c in candidates(r["text"])} for r in rows]
+    for i, r in enumerate(rows):
+        r["printed"] = None
+        if r["spread"]:
+            continue
+        cnt = collections.Counter(o for j in range(max(0, i - 6), min(len(rows), i + 7))
+                                  if j != i for o in offs[j])
+        best = [(cnt[o], o) for o in offs[i] if cnt[o] >= 3]
+        if best:
+            r["printed"] = r["page"] + max(best)[1]
 
 
 def chunk_pages(pages):
@@ -63,7 +90,7 @@ def chunk_pages(pages):
             chunks.append({
                 "id": f"{p['company']}-p{p['page']}-c{n}",
                 "company": p["company"], "title": p["title"], "fy": p["fy"],
-                "page": p["page"], "text": piece,
+                "page": p["page"], "printed": p["printed"], "text": piece,
             })
     with open(CHUNKS_FILE, "w") as f:
         for c in chunks:

@@ -21,7 +21,7 @@ from plotly.subplots import make_subplots
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 import llm  # noqa: E402
-from answer import answer, compare  # noqa: E402
+from answer import answer, compare, page_ref  # noqa: E402
 from config import COMPANIES, REPORTS  # noqa: E402
 from retrieve import get_retriever  # noqa: E402
 
@@ -76,8 +76,12 @@ def show_answer(a, compact=False):
         return
     st.success(a.text)
     for c in a.citations:
-        line = f"**{c['company']}**, *{c['title']}*, page **{c['page']}**"
+        pr = f" (printed page {c['printed']})" if c.get("printed") else ""
+        line = f"**{c['company']}**, *{c['title']}*, PDF page **{c['page']}**{pr}"
         st.markdown(f"- {line}" if compact else f"- {line}  \n  > {c['quote'][:250]}…")
+    if a.removed:
+        st.warning("Removed because a number in it does not appear on the cited page: "
+                   + " | ".join(a.removed))
 
 
 tab_dash, tab_chart, tab_qa, tab_cmp, tab_src = st.tabs(
@@ -174,7 +178,7 @@ with tab_qa:
         show_answer(a)
         with st.expander(f"Retrieved evidence (coverage score {a.coverage:.2f})"):
             for s in a.sources:
-                st.markdown(f"**{s['company']} p.{s['page']}** · {s['text'][:400]}…")
+                st.markdown(f"**{page_ref(s)}** · {s['text'][:400]}…")
 
 # ---------------------------------------------------------- compare all three
 with tab_cmp:

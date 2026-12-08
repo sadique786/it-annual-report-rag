@@ -31,7 +31,8 @@ ant auth login            # or: export ANTHROPIC_API_KEY=...
 # 6. Launch
 streamlit run app.py
 # Evaluate retrieval, citations and refusals
-python eval/run_eval.py
+python eval/run_eval.py            # add: ollama | claude | extractive, --split holdout
+pytest -q                          # 15 unit tests
 ```
 
 Command-line Q&A: `RAG_LLM=ollama python src/answer.py "What was TCS's operating margin?"`
@@ -66,12 +67,14 @@ data/metrics.csv (value, page, exact quote) ──► verify_metrics.py ──�
 | Lexical index | `src/build_index.py` | BM25 rewards rare query words. Good for numbers, acronyms and names. |
 | Semantic index | `src/build_index.py` | `bge-small-en-v1.5` embeddings, or LSA (TF-IDF + SVD) when offline. Matches meaning ("staff turnover" finds "attrition"). |
 | Hybrid retrieval | `src/retrieve.py` | Company-aware filtering plus Reciprocal Rank Fusion of the two rankings. |
-| Refusals | `src/answer.py` | A scope check (other companies, price targets, advice), then an evidence-coverage gate, then the LLM's NOT_FOUND, then a "no valid citation means refuse" check. |
+| Query expansion | `src/textutil.py` | Light stemming plus a small domain thesaurus maps how people ask ("staff turnover", "who audits", "how much money") to how reports write ("attrition", "statutory auditor", "revenue"). |
+| Refusals | `src/answer.py` | Gate 0: scope rules (other companies, share prices, advice, forecasts, years outside the reports). Gate 1: the key terms, or their synonyms, must appear together in one passage. Gate 2: the LLM's NOT_FOUND. In no-LLM mode there's also a sentence-level gate. |
+| Verification | `src/answer.py` | Check A: every `[S#]` must be a source we sent. Check B (**number grounding**): every number in a sentence must appear on the page that sentence cites. Failing sentences are removed and shown to the user; if none survive, the system refuses. |
 | Generation | `src/answer.py`, `src/llm.py` | Claude or a local Ollama model answers only from numbered sources. `[S#]` markers are mapped back to company and page. |
 | Fallback | `src/answer.py` | Without an LLM, the answer is the top-scoring sentences quoted verbatim with pages (brief, Assumption 3). |
 | Chart | `app.py`, `data/metrics.csv` | Hand-picked values, each with an exact quote that is checked by `scripts/verify_metrics.py`. |
 
-**Page numbers** are PDF page numbers (what your PDF viewer shows). They can differ from the numbers printed on the report pages.
+**Page numbers.** Citations give the PDF page (what your PDF viewer shows) and, where it can be detected reliably, the printed page number: "TCS p.41 (printed 70)". A printed number is accepted only when its offset from the PDF page agrees with at least three neighbouring pages. Two-page spreads get no printed number. Chunks from the same page are merged, so each page is cited once.
 
 ## Comparability notes (R1)
 
@@ -79,16 +82,25 @@ data/metrics.csv (value, page, exact quote) ──► verify_metrics.py ──�
 - **Operating margin is not defined identically.** TCS reports operating income ÷ revenue (25.0%). The Infosys figure (20.3%) comes from its key-ratio table, consolidated column. HCLTech's figure is EBIT margin (17.2%) **excluding** a one-time ₹956 crore New Labour Codes impact.
 - Attrition is voluntary IT-services attrition for all three. TCS and HCLTech give it on a last-twelve-months basis. Infosys's figure comes from its BRSR turnover table (Total column).
 
-## Evaluation (eval/run_eval.py, extractive mode)
+## Evaluation (eval/run_eval.py)
 
-| Metric | Result |
-|---|---|
-| Gold page found by retrieval (12 answerable questions) | 12 / 12 |
-| Gold page among cited pages (extractive mode) | 11 / 12 |
-| False refusals | 0 / 12 |
-| Correct refusals (6 unanswerable questions) | 6 / 6 |
+72 questions in `eval/questions.json`, in three splits:
+- **dev** (22): used while building. Its numbers are optimistic by construction.
+- **test** (32): paraphrases and trick questions. Their baseline failures guided iteration 3, so this split is no longer independent.
+- **holdout** (18): written and frozen *before* iteration 3, then run once at the end. **This is the honest number.**
 
-Caveat: retrieval depth was tuned on this small question set, so treat these numbers as optimistic.
+Answer correctness means the expected value appears in the answer. Extractive mode (no LLM), before → after iteration 3:
+
+| Split | Retrieval hit | Citation hit | Answer correct | False refusals | Correct refusals |
+|---|---|---|---|---|---|
+| holdout | 10 → **11** / 12 | 5 → **6** / 12 | 6 → **7** / 12 | 2 → **1** / 12 | 6 → **6** / 6 |
+| test | 13 → **17** / 20 | 8 → **10** / 20 | 6 → **9** / 20 | 6 → **0** / 20 | 8 → **11** / 12 |
+| dev | 16 → 16 / 16 | 15 → 13 / 16 | 11 → 10 / 16 | 0 → 0 / 16 | 6 → 6 / 6 |
+
+What the numbers show:
+- Retrieval finds the right page for about 90% of unseen questions, and refusals stay strong.
+- Extractive answer quality is the bottleneck, because picking the best sentence without an LLM is hard. With an LLM, the correct page is in its context for 11 of 12 holdout questions. Measure that with `python eval/run_eval.py ollama --split holdout`.
+- The dev split dipped slightly (2 citations). That's the trade-off of broader synonym matching, and we accept it in exchange for 6 fewer false refusals on unseen paraphrases.
 
 ## Source register
 
@@ -108,6 +120,8 @@ Caveat: retrieval depth was tuned on this small question set, so treat these num
 6. **"US dollars" didn't match "US$".** The tokenizer now normalises currency words and symbols.
 7. **"What are the main risks identified by the company?" was wrongly refused for all three companies.** Filler words like "main" and "identified" counted as key terms in the coverage gate. We added them to the stop-word list. False refusals stayed at 0/12, and citation-hit rose from 9/12 to 11/12.
 8. **A Claude API key and the Ollama model download weren't available in the build sandbox.** We tested the Ollama code path against a mock server that mimics `/api/chat`, covering a cited answer, an uncited answer (refused) and NOT_FOUND (refused). Re-run the eval on a real model.
+9. **Paraphrases were refused, and dates were ignored (iteration 3 stress test).** "Staff turnover", "how much money did HCLTech make" and "who audits TCS" were refused, while "TCS revenue in 2019" got an unrelated quote. We added the thesaurus, consistent stemming ("approve" and "approved" had been stemmed differently, which broke one question), a years-in-scope rule and a sentence-level gate. False refusals on the test split fell from 6 to 0.
+10. **A stemming bug.** "approve" became `approve` but "approved" became `approv`, so the two never matched. The fix also drops a trailing "e". A unit test now guards it.
 
 ## Team contributions
 

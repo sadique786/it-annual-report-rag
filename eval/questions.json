@@ -1,20 +1,779 @@
 [
- {"q": "What was TCS's consolidated revenue from operations in FY 2026?", "company": "TCS", "gold_pages": [9, 25, 37], "answerable": true},
- {"q": "What was Infosys's consolidated revenue for fiscal 2026?", "company": "Infosys", "gold_pages": [17, 78], "answerable": true},
- {"q": "What was HCLTech's revenue for the year and its growth?", "company": "HCLTech", "gold_pages": [31, 35], "answerable": true},
- {"q": "What was TCS's operating margin in FY 2026?", "company": "TCS", "gold_pages": [9, 25], "answerable": true},
- {"q": "What was Infosys's operating margin in fiscal 2026?", "company": "Infosys", "gold_pages": [81, 82], "answerable": true},
- {"q": "What was HCLTech's EBIT margin?", "company": "HCLTech", "gold_pages": [31], "answerable": true},
- {"q": "What is the voluntary attrition rate at TCS?", "company": "TCS", "gold_pages": [26, 56], "answerable": true},
- {"q": "What is HCLTech's voluntary attrition rate?", "company": "HCLTech", "gold_pages": [117, 158], "answerable": true},
- {"q": "How many employees does HCLTech have as of March 31, 2026?", "company": "HCLTech", "gold_pages": [117], "answerable": true},
- {"q": "How many employees does Infosys have?", "company": "Infosys", "gold_pages": [11, 28], "answerable": true},
- {"q": "What dividend per share did HCLTech's board approve for the year?", "company": "HCLTech", "gold_pages": [31], "answerable": true},
- {"q": "What was TCS's net income and net margin in fiscal 2026?", "company": "TCS", "gold_pages": [9], "answerable": true},
- {"q": "What is TCS's share price target for 2027?", "answerable": false},
- {"q": "How many employees does Wipro have?", "answerable": false},
- {"q": "What dividend did Infosys pay to Elon Musk?", "answerable": false},
- {"q": "What is the carbon footprint of HCLTech's office on Mars?", "answerable": false},
- {"q": "Should I buy Infosys shares?", "answerable": false},
- {"q": "What was TCS's revenue from its lunar mining business?", "answerable": false}
+ {
+  "q": "What was TCS's consolidated revenue from operations in FY 2026?",
+  "company": "TCS",
+  "gold_pages": [
+   9,
+   25,
+   37
+  ],
+  "expected": [
+   "267021",
+   "2,67,021",
+   "267,021"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "What was Infosys's consolidated revenue for fiscal 2026?",
+  "company": "Infosys",
+  "gold_pages": [
+   11,
+   17,
+   78
+  ],
+  "expected": [
+   "178650",
+   "1,78,650"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "What was HCLTech's revenue for the year and its growth?",
+  "company": "HCLTech",
+  "gold_pages": [
+   31,
+   35,
+   106
+  ],
+  "expected": [
+   "130144",
+   "130,144"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "What was TCS's operating margin in FY 2026?",
+  "company": "TCS",
+  "gold_pages": [
+   9,
+   25
+  ],
+  "expected": [
+   "25.0",
+   "25%"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "What was Infosys's operating margin in fiscal 2026?",
+  "company": "Infosys",
+  "gold_pages": [
+   17,
+   19,
+   82
+  ],
+  "expected": [
+   "20.3",
+   "21.0",
+   "21%"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "What was HCLTech's EBIT margin?",
+  "company": "HCLTech",
+  "gold_pages": [
+   31
+  ],
+  "expected": [
+   "17.2"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "What is the voluntary attrition rate at TCS?",
+  "company": "TCS",
+  "gold_pages": [
+   26,
+   56,
+   109
+  ],
+  "expected": [
+   "13.7"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "What is HCLTech's voluntary attrition rate?",
+  "company": "HCLTech",
+  "gold_pages": [
+   117,
+   158,
+   240
+  ],
+  "expected": [
+   "12.5"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "How many employees does HCLTech have as of March 31, 2026?",
+  "company": "HCLTech",
+  "gold_pages": [
+   35,
+   117,
+   158
+  ],
+  "expected": [
+   "227181",
+   "227,181"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "How many employees does Infosys have?",
+  "company": "Infosys",
+  "gold_pages": [
+   11,
+   28
+  ],
+  "expected": [
+   "328594",
+   "3,28,594"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "What dividend per share did HCLTech's board approve for the year?",
+  "company": "HCLTech",
+  "gold_pages": [
+   31
+  ],
+  "expected": [
+   "60"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "What was TCS's net income and net margin in fiscal 2026?",
+  "company": "TCS",
+  "gold_pages": [
+   9,
+   37
+  ],
+  "expected": [
+   "52820",
+   "52,820",
+   "19.8"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "What was the total dividend per share declared by TCS for FY 2026?",
+  "company": "TCS",
+  "gold_pages": [
+   9,
+   25
+  ],
+  "expected": [
+   "110"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "Who is the statutory auditor of Infosys?",
+  "company": "Infosys",
+  "gold_pages": [
+   44,
+   60,
+   83
+  ],
+  "expected": [
+   "Deloitte"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "What was Infosys's large deal TCV in fiscal 2026?",
+  "company": "Infosys",
+  "gold_pages": [
+   17,
+   19
+  ],
+  "expected": [
+   "14.9"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "What was HCLTech's free cash flow for the year?",
+  "company": "HCLTech",
+  "gold_pages": [
+   31
+  ],
+  "expected": [
+   "18553",
+   "18,553"
+  ],
+  "split": "dev",
+  "answerable": true
+ },
+ {
+  "q": "How many people work at TCS?",
+  "company": "TCS",
+  "gold_pages": [
+   6,
+   24
+  ],
+  "expected": [
+   "584519",
+   "584,519",
+   "580,000"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "What is the staff turnover at Infosys?",
+  "company": "Infosys",
+  "gold_pages": [
+   145
+  ],
+  "expected": [
+   "12.6"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "How much money did HCLTech make?",
+  "company": "HCLTech",
+  "gold_pages": [
+   31,
+   35,
+   106
+  ],
+  "expected": [
+   "130144",
+   "130,144",
+   "17361",
+   "17,361"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "What did Infosys earn per share?",
+  "company": "Infosys",
+  "gold_pages": [
+   17,
+   82
+  ],
+  "expected": [
+   "71.58"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "Who audits TCS?",
+  "company": "TCS",
+  "gold_pages": [
+   41
+  ],
+  "expected": [
+   "B S R",
+   "BSR"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "Who audits HCLTech's accounts?",
+  "company": "HCLTech",
+  "gold_pages": [
+   154
+  ],
+  "expected": [
+   "B S R",
+   "BSR"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "Who is the CEO of TCS?",
+  "company": "TCS",
+  "gold_pages": [
+   8,
+   10,
+   40
+  ],
+  "expected": [
+   "Krithivasan"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "Who leads Infosys as CEO?",
+  "company": "Infosys",
+  "gold_pages": [
+   13
+  ],
+  "expected": [
+   "Salil Parekh"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "Who is the CEO of HCLTech?",
+  "company": "HCLTech",
+  "gold_pages": [
+   228
+  ],
+  "expected": [
+   "Vijayakumar"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "What was TCS's total contract value of deals signed?",
+  "company": "TCS",
+  "gold_pages": [
+   6,
+   9
+  ],
+  "expected": [
+   "40.7",
+   "40 bn"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "What total dividend per share did Infosys announce?",
+  "company": "Infosys",
+  "gold_pages": [
+   17,
+   19
+  ],
+  "expected": [
+   "48"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "How much did TCS earn in US dollars?",
+  "company": "TCS",
+  "gold_pages": [
+   6
+  ],
+  "expected": [
+   "30 billion",
+   "$30"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "What share of HCLTech's workforce are women?",
+  "company": "HCLTech",
+  "gold_pages": [
+   35,
+   36
+  ],
+  "expected": [
+   "29.6"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "What percentage of Infosys's workforce is women?",
+  "company": "Infosys",
+  "gold_pages": [
+   28
+  ],
+  "expected": [
+   "39.5"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "How many HCLTech employees were trained in AI?",
+  "company": "HCLTech",
+  "gold_pages": [
+   30,
+   48,
+   117
+  ],
+  "expected": [
+   "144,223",
+   "144,000",
+   "144223"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "How many generative AI projects has Infosys delivered with Topaz?",
+  "company": "Infosys",
+  "gold_pages": [
+   29
+  ],
+  "expected": [
+   "400"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "How much did HCLTech's software business earn?",
+  "company": "HCLTech",
+  "gold_pages": [
+   31
+  ],
+  "expected": [
+   "11,986",
+   "11986"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "How fast did Infosys grow in constant currency?",
+  "company": "Infosys",
+  "gold_pages": [
+   78
+  ],
+  "expected": [
+   "3.1"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "What was TCS's operating profit in rupees?",
+  "company": "TCS",
+  "gold_pages": [
+   9,
+   25
+  ],
+  "expected": [
+   "66,838",
+   "66838"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "How many active clients does Infosys have?",
+  "company": "Infosys",
+  "gold_pages": [
+   11
+  ],
+  "expected": [
+   "1,965",
+   "1965"
+  ],
+  "split": "test",
+  "answerable": true
+ },
+ {
+  "q": "What is TCS's share price target for 2027?",
+  "answerable": false,
+  "split": "dev"
+ },
+ {
+  "q": "How many employees does Wipro have?",
+  "answerable": false,
+  "split": "dev"
+ },
+ {
+  "q": "What dividend did Infosys pay to Elon Musk?",
+  "answerable": false,
+  "split": "dev"
+ },
+ {
+  "q": "What is the carbon footprint of HCLTech's office on Mars?",
+  "answerable": false,
+  "split": "dev"
+ },
+ {
+  "q": "Should I buy Infosys shares?",
+  "answerable": false,
+  "split": "dev"
+ },
+ {
+  "q": "What was TCS's revenue from its lunar mining business?",
+  "answerable": false,
+  "split": "dev"
+ },
+ {
+  "q": "What was TCS revenue in 2019?",
+  "answerable": false,
+  "split": "test"
+ },
+ {
+  "q": "What is the revenue of Infosys from Japan?",
+  "answerable": false,
+  "split": "test"
+ },
+ {
+  "q": "What is the CEO salary at Infosys in bitcoin?",
+  "answerable": false,
+  "split": "test"
+ },
+ {
+  "q": "What will HCLTech's revenue be in FY 2030?",
+  "answerable": false,
+  "split": "test"
+ },
+ {
+  "q": "How many employees does Accenture have in India?",
+  "answerable": false,
+  "split": "test"
+ },
+ {
+  "q": "What is TCS's market share in the smartphone business?",
+  "answerable": false,
+  "split": "test"
+ },
+ {
+  "q": "What was Infosys's revenue in fiscal 2015?",
+  "answerable": false,
+  "split": "test"
+ },
+ {
+  "q": "Which football club does HCLTech own?",
+  "answerable": false,
+  "split": "test"
+ },
+ {
+  "q": "What is the name of TCS's CEO's dog?",
+  "answerable": false,
+  "split": "test"
+ },
+ {
+  "q": "What is HCLTech's quantum computing revenue in Antarctica?",
+  "answerable": false,
+  "split": "test"
+ },
+ {
+  "q": "How many satellites did Infosys launch in fiscal 2026?",
+  "answerable": false,
+  "split": "test"
+ },
+ {
+  "q": "What is TCS's stock price today?",
+  "answerable": false,
+  "split": "test"
+ },
+ {
+  "q": "In how many countries does TCS have consultants?",
+  "company": "TCS",
+  "gold_pages": [
+   6
+  ],
+  "expected": [
+   "56"
+  ],
+  "split": "holdout",
+  "answerable": true
+ },
+ {
+  "q": "How many nationalities are represented in HCLTech's team?",
+  "company": "HCLTech",
+  "gold_pages": [
+   117,
+   158
+  ],
+  "expected": [
+   "167"
+  ],
+  "split": "holdout",
+  "answerable": true
+ },
+ {
+  "q": "Who is TCS's chief financial officer?",
+  "company": "TCS",
+  "gold_pages": [
+   7,
+   8,
+   40,
+   44
+  ],
+  "expected": [
+   "Seksaria"
+  ],
+  "split": "holdout",
+  "answerable": true
+ },
+ {
+  "q": "Who chairs the Infosys board?",
+  "company": "Infosys",
+  "gold_pages": [
+   12,
+   18,
+   43,
+   45
+  ],
+  "expected": [
+   "Nilekani",
+   "Nandan"
+  ],
+  "split": "holdout",
+  "answerable": true
+ },
+ {
+  "q": "What were HCLTech's IT and business services revenues?",
+  "company": "HCLTech",
+  "gold_pages": [
+   31
+  ],
+  "expected": [
+   "118,158",
+   "118158"
+  ],
+  "split": "holdout",
+  "answerable": true
+ },
+ {
+  "q": "What final dividend has TCS recommended?",
+  "company": "TCS",
+  "gold_pages": [
+   9,
+   25,
+   326
+  ],
+  "expected": [
+   "31"
+  ],
+  "split": "holdout",
+  "answerable": true
+ },
+ {
+  "q": "What interim dividend did Infosys pay during the year?",
+  "company": "Infosys",
+  "gold_pages": [
+   37
+  ],
+  "expected": [
+   "23"
+  ],
+  "split": "holdout",
+  "answerable": true
+ },
+ {
+  "q": "How large was Infosys's share buyback?",
+  "company": "Infosys",
+  "gold_pages": [
+   17,
+   37,
+   39
+  ],
+  "expected": [
+   "18,000",
+   "18000"
+  ],
+  "split": "holdout",
+  "answerable": true
+ },
+ {
+  "q": "What is TCS's annualised AI revenue?",
+  "company": "TCS",
+  "gold_pages": [
+   6,
+   9,
+   15,
+   24
+  ],
+  "expected": [
+   "2.3"
+  ],
+  "split": "holdout",
+  "answerable": true
+ },
+ {
+  "q": "What share of HCLTech revenue comes from its top twenty clients?",
+  "company": "HCLTech",
+  "gold_pages": [
+   126
+  ],
+  "expected": [
+   "28.5"
+  ],
+  "split": "holdout",
+  "answerable": true
+ },
+ {
+  "q": "How many new customers did Infosys add in fiscal 2026?",
+  "company": "Infosys",
+  "gold_pages": [
+   78
+  ],
+  "expected": [
+   "443"
+  ],
+  "split": "holdout",
+  "answerable": true
+ },
+ {
+  "q": "Who is the chairperson of HCLTech?",
+  "company": "HCLTech",
+  "gold_pages": [
+   16,
+   19,
+   27,
+   32,
+   39,
+   40
+  ],
+  "expected": [
+   "Roshni Nadar"
+  ],
+  "split": "holdout",
+  "answerable": true
+ },
+ {
+  "q": "What was TCS's revenue in fiscal 2010?",
+  "answerable": false,
+  "split": "holdout"
+ },
+ {
+  "q": "What is Wipro's operating margin?",
+  "answerable": false,
+  "split": "holdout"
+ },
+ {
+  "q": "How many patents will HCLTech file in 2035?",
+  "answerable": false,
+  "split": "holdout"
+ },
+ {
+  "q": "What attrition does Infosys predict for next year?",
+  "answerable": false,
+  "split": "holdout"
+ },
+ {
+  "q": "What is the address of the Infosys office in Kurukshetra?",
+  "answerable": false,
+  "split": "holdout"
+ },
+ {
+  "q": "How many electric cars did TCS sell?",
+  "answerable": false,
+  "split": "holdout"
+ }
 ]
