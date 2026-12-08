@@ -23,13 +23,17 @@ it-annual-report-rag/
 │   ├── metrics.csv           15 hand-verified chart values with page and quote
 │   └── index/                Built indexes (git-ignored, rebuilt by build_index.py)
 ├── reports/                  The three PDFs (git-ignored, optional)
-├── scripts/verify_metrics.py Proves each chart quote is on its page and contains its value
+├── scripts/
+│   ├── verify_metrics.py     Proves each chart quote is on its page and contains its value
+│   └── try_report.py         Runs the pipeline on any single PDF in a scratch folder
 ├── eval/
 │   ├── questions.json        72 questions with gold pages, split dev / test / holdout
 │   └── run_eval.py           Evaluation harness
 ├── tests/
 │   ├── test_core.py          15 unit tests (text processing, scope, grounding, metrics)
-│   └── test_integration.py   14 integration tests (retrieval, fake LLM, backends, clean clone)
+│   ├── test_integration.py   14 integration tests (retrieval, fake LLM, backends, clean clone)
+│   ├── test_synthetic.py     Runs the whole pipeline on a fictional company's report
+│   └── fixtures/synthetic/   Synthetic report generator, PDF and answer key
 ├── docs/                     This documentation
 ├── .streamlit/config.toml    App theme
 ├── README.md, REPORT.md      Hackathon deliverables
@@ -132,6 +136,18 @@ Builds `BM25Okapi` over `company + text` for each chunk, then tries `SentenceTra
 4. If definitions differ between companies, explain it in the `note` column. The app shows it next to the chart.
 5. Add a short label for it in the `short` dictionary in `app.py`.
 
+### Try the pipeline on any other report
+`scripts/try_report.py` runs ingest, indexing and answering on a single PDF in its own folder (`data/trials/<company>/`, git-ignored), without touching the main index:
+
+```bash
+python tests/fixtures/synthetic/make_report.py      # builds a fictional company's report + answer key
+python scripts/try_report.py tests/fixtures/synthetic/Vellora_AR_FY26.pdf \
+    --company Vellora --aliases "vellora textiles" --key tests/fixtures/synthetic/answer_key.json -v
+python scripts/try_report.py path/to/any_report.pdf --company Acme -q "What was revenue in fiscal 2026?"
+```
+
+With `--key` it prints the same scores as `eval/run_eval.py`. `tests/test_synthetic.py` runs it on the synthetic report, so a change that breaks generalisation fails the tests.
+
 ### Teach the app a new synonym
 Add an entry to `THESAURUS` in `src/textutil.py`, rebuild the index, and run `python eval/run_eval.py --split test` to make sure nothing got worse.
 
@@ -144,7 +160,7 @@ Change `MIN_COVERAGE` in `src/answer.py`. Higher values refuse more often. Check
 ## 6. Testing
 
 ```bash
-pytest -q                                        # all 29 tests
+pytest -q                                        # all 30 tests
 pytest -q tests/test_core.py                     # fast unit tests, no index needed
 pytest -q -k grounding                           # tests whose name matches
 python eval/run_eval.py extractive --split test -v   # per-question output

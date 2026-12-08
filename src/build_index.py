@@ -75,13 +75,16 @@ def build_lsa(docs):
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import Normalizer
 
-    lsa = make_pipeline(
-        TfidfVectorizer(tokenizer=tokenize, lowercase=False, token_pattern=None,
-                        sublinear_tf=True, min_df=2, ngram_range=(1, 2), max_features=60000),
-        TruncatedSVD(n_components=300, random_state=42),
-        Normalizer(copy=False),
-    )
-    vecs = lsa.fit_transform(docs)
+    tfidf = TfidfVectorizer(tokenizer=tokenize, lowercase=False, token_pattern=None, sublinear_tf=True,
+                            min_df=2 if len(docs) >= 50 else 1, ngram_range=(1, 2), max_features=60000)
+    X = tfidf.fit_transform(docs)
+    # 300 dimensions for a full corpus; a small one (e.g. a single short report)
+    # can't have more dimensions than it has chunks or terms.
+    k = max(1, min(300, X.shape[0] - 1, X.shape[1] - 1))
+    svd = TruncatedSVD(n_components=k, random_state=42)
+    norm = Normalizer(copy=False)
+    vecs = norm.fit_transform(svd.fit_transform(X))
+    lsa = make_pipeline(tfidf, svd, norm)
     lsa.steps[0][1].stop_words_ = None   # drops ~140 MB of pruned-term bookkeeping
     with open(INDEX_DIR / "lsa.pkl", "wb") as f:
         pickle.dump(lsa, f)

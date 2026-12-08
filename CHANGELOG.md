@@ -2,6 +2,12 @@
 
 All notable changes to **IT Annual Report Analyst** (author: Sadique). Each iteration is one commit on `main`.
 
+## Generalisation test
+- Synthetic annual report of a fictional textile company, with a 21-question answer key (`tests/fixtures/synthetic/`).
+- `scripts/try_report.py` runs the pipeline on any PDF in its own scratch folder.
+- The LSA fallback now works on small corpora (it previously asked for 300 dimensions from a 14-chunk report and would have crashed).
+- `tests/test_synthetic.py` (30 tests in total).
+
 ## Iteration 5: visual redesign and documentation
 - Hero banner, company KPI cards with page tags and 🏆 leaders.
 - Colour-blind-safe company colours (TCS blue, Infosys orange, HCLTech teal), checked with a colour-vision simulator.
