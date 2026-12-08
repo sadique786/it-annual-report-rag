@@ -40,10 +40,18 @@ def load_metrics():
 
 @st.cache_resource
 def warm_retriever():
-    return get_retriever()
+    try:
+        return get_retriever()
+    except FileNotFoundError:
+        st.error("Search index missing: run `python src/build_index.py` in Terminal, then refresh.")
+        st.stop()
 
 
 m = load_metrics()
+
+if not (Path(__file__).parent / "data/index/bm25.pkl").exists():
+    st.error("The search index hasn't been built yet. In Terminal, run:\n\n"
+             "`python src/build_index.py`\n\nthen refresh this page. The charts below still work.")
 
 # ----------------------------------------------------------------- sidebar
 with st.sidebar:

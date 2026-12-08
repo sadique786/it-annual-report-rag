@@ -34,14 +34,26 @@ def claude_available() -> bool:
                 or os.environ.get("RAG_FORCE_LLM"))
 
 
-def ollama_available() -> bool:
+def _installed_models():
     try:
         with urllib.request.urlopen(f"{OLLAMA_URL}/api/tags", timeout=1.5) as r:
-            models = [m["name"] for m in json.load(r).get("models", [])]
-        return any(m == OLLAMA_MODEL or m.split(":")[0] == OLLAMA_MODEL.split(":")[0]
-                   for m in models)
+            return [m["name"] for m in json.load(r).get("models", [])]
     except (OSError, ValueError, urllib.error.URLError):
-        return False
+        return []
+
+
+def ollama_available() -> bool:
+    """True if Ollama runs and has the wanted model, or another model of the
+    same family (e.g. qwen2.5:3b-instruct when qwen2.5:7b-instruct is wanted)."""
+    global OLLAMA_MODEL
+    models = _installed_models()
+    if OLLAMA_MODEL in models:
+        return True
+    family = [m for m in models if m.split(":")[0] == OLLAMA_MODEL.split(":")[0]]
+    if family:
+        OLLAMA_MODEL = family[0]      # use what the user actually pulled
+        return True
+    return False
 
 
 def resolve_backend(choice: str | None = None) -> str:
