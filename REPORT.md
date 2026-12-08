@@ -2,7 +2,7 @@
 
 **1. Approach.** We extract the TCS, Infosys and HCLTech FY2025-26 annual reports one page at a time and split each page into overlapping 220-word chunks. Each chunk is indexed twice, with BM25 and with dense vectors, and the two rankings are fused with Reciprocal Rank Fusion. Claude answers only from the numbered chunks, and each `[S#]` is mapped back to company and page. The chart uses a hand-curated metrics table, and a script checks that every quote appears verbatim on its page.
 
-**2. Tools.** Python, pypdfium2, rank-bm25, sentence-transformers (bge-small-en-v1.5) or scikit-learn LSA, Anthropic Claude (claude-opus-5-5), Streamlit, Plotly.
+**2. Tools.** Python, pypdfium2, rank-bm25, sentence-transformers (bge-small-en-v1.5) or scikit-learn LSA, Anthropic Claude (claude-opus-5-5) or a local Ollama model (qwen2.5-7b-instruct), Streamlit, Plotly.
 
 **3. Constraints.** One afternoon to build; PDFs of 361 to 485 pages with multi-column layouts and two-page spreads; possibly offline Wi-Fi; no OCR budget.
 
@@ -14,4 +14,4 @@
 
 **7. Prior work.** The RAG pattern (Lewis et al., 2020), BM25 (Robertson), Reciprocal Rank Fusion (Cormack et al., 2009), and BGE embeddings (BAAI).
 
-**8. Failed attempts.** The embedding download was blocked, so we added an LSA fallback. Garbled rupee glyphs needed normalising. A union-coverage refusal gate let off-scope questions through. k=4 retrieval missed 3 of 12 gold pages. "US dollars" did not match "US$". Details are in the README.
+**8. Failed attempts.** The embedding download was blocked, so we added an LSA fallback. Garbled rupee glyphs needed normalising. A union-coverage refusal gate let off-scope questions through. k=4 retrieval missed 3 of 12 gold pages. "US dollars" did not match "US$". Filler words caused false refusals. Details are in the README.

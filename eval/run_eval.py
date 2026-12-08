@@ -15,10 +15,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from answer import answer  # noqa: E402
 
+BACKEND = sys.argv[1] if len(sys.argv) > 1 else None   # auto | claude | ollama | extractive
 qs = json.load(open(Path(__file__).parent / "questions.json"))
 hit = cite = n_ans = refuse_ok = n_un = false_ref = 0
 for item in qs:
-    a = answer(item["q"])
+    a = answer(item["q"], backend=BACKEND)
     if item["answerable"]:
         n_ans += 1
         gold = {(item["company"], p) for p in item["gold_pages"]}

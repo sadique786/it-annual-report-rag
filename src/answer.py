@@ -17,11 +17,10 @@ answer: the highest-scoring sentences, quoted verbatim with their pages
 Author: Sadique
 """
 import math
-import os
 import re
 from dataclasses import dataclass, field
 
-from config import LLM_MODEL
+import llm
 from retrieve import get_retriever
 from textutil import tokenize
 
@@ -50,7 +49,7 @@ class Answer:
     text: str
     citations: list = field(default_factory=list)   # dicts: company, title, page, quote
     refused: bool = False
-    mode: str = "llm"                                # llm | extractive | gate
+    mode: str = "extractive"                         # claude | ollama | extractive | gate
     coverage: float = 0.0
     sources: list = field(default_factory=list)
 
@@ -60,12 +59,8 @@ def _cite(chunk, quote=None):
             "quote": (quote or chunk["text"])[:300]}
 
 
-def _has_llm():
-    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
-                or os.environ.get("RAG_FORCE_LLM"))
-
-
-def answer(question: str, use_llm: bool | None = None) -> Answer:
+def answer(question: str, backend: str | None = None, companies: list | None = None) -> Answer:
+    """companies: force retrieval to these companies (used by compare view)."""
     r = get_retriever()
     ql = question.lower()
     if re.search(OUT_OF_SCOPE, ql):
@@ -76,55 +71,53 @@ def answer(question: str, use_llm: bool | None = None) -> Answer:
             r"\b(tcs|infosys|hcl)", ql):
         return Answer(NOT_FOUND + f" This system only covers the TCS, Infosys and HCLTech "
                       f"FY2025-26 reports, not {named[0].title()}.", refused=True, mode="gate")
-    hits, companies = r.search(question)
+    hits, companies = r.search(question, companies=companies)
     cov = r.coverage(question, hits)
     sources = [h.chunk for h in hits]
 
     if cov < MIN_COVERAGE:                       # Gate 1
         return Answer(NOT_FOUND, refused=True, mode="gate", coverage=cov, sources=sources)
 
-    if use_llm is None:
-        use_llm = _has_llm()
-    if use_llm:
+    backend = llm.resolve_backend(backend)
+    if backend in ("claude", "ollama"):
         try:
-            return _llm_answer(question, sources, cov)
-        except Exception as e:  # network/key problems -> still answer, extractively
-            print(f"LLM failed ({type(e).__name__}: {e}); falling back to extractive")
+            return _llm_answer(question, sources, cov, backend)
+        except Exception as e:  # network/key/model problems -> still answer, extractively
+            print(f"LLM ({backend}) failed ({type(e).__name__}: {e}); falling back to extractive")
     return _extractive_answer(question, sources, cov, r)
 
 
-def _llm_answer(question, sources, cov) -> Answer:
-    import anthropic
+def compare(question: str, backend: str | None = None) -> dict:
+    """'Compare all three': run the same question once per company so each
+    gets its own retrieval budget, its own refusal decision and its own
+    citations.  A missing fact for one company shows up as 'not found' in
+    that column instead of being silently skipped in a merged answer."""
+    from config import COMPANIES
+    return {c: answer(question, backend=backend, companies=[c]) for c in COMPANIES}
 
+
+def _llm_answer(question, sources, cov, backend) -> Answer:
     ctx = "\n\n".join(f"[S{i+1}] {c['company']} | {c['title']} | page {c['page']}\n{c['text']}"
                       for i, c in enumerate(sources))
-    client = anthropic.Anthropic()
-    msg = client.messages.create(
-        model=LLM_MODEL,
-        max_tokens=2000,
-        output_config={"effort": "low"},
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user",
-                   "content": f"Sources:\n{ctx}\n\nQuestion: {question}"}],
-    )
-    if msg.stop_reason == "refusal":
-        return Answer(NOT_FOUND, refused=True, mode="llm", coverage=cov, sources=sources)
-    text = "".join(b.text for b in msg.content if b.type == "text").strip()
+    try:
+        text = llm.generate(backend, SYSTEM_PROMPT, f"Sources:\n{ctx}\n\nQuestion: {question}")
+    except llm.LLMRefusal:
+        return Answer(NOT_FOUND, refused=True, mode=backend, coverage=cov, sources=sources)
 
-    if "NOT_FOUND" in text and len(text) < 40:        # Gate 2
-        return Answer(NOT_FOUND, refused=True, mode="llm", coverage=cov, sources=sources)
+    if "NOT_FOUND" in text and len(re.sub(r"\[S\d+\]", "", text)) < 60:   # Gate 2
+        return Answer(NOT_FOUND, refused=True, mode=backend, coverage=cov, sources=sources)
 
     # Citation validation: keep only [S#] that point at a source we sent.
     used = sorted({int(n) for n in re.findall(r"\[S(\d+)\]", text)})
     valid = [n for n in used if 1 <= n <= len(sources)]
     if not valid:
         return Answer(NOT_FOUND + " (the model produced no verifiable citation)",
-                      refused=True, mode="llm", coverage=cov, sources=sources)
+                      refused=True, mode=backend, coverage=cov, sources=sources)
     text = re.sub(r"\[S(\d+)\]",
                   lambda m: (f"[{sources[int(m.group(1))-1]['company']} p.{sources[int(m.group(1))-1]['page']}]"
                              if 1 <= int(m.group(1)) <= len(sources) else ""), text)
     cites = [_cite(sources[n - 1]) for n in valid]
-    return Answer(text, cites, mode="llm", coverage=cov, sources=sources)
+    return Answer(text, cites, mode=backend, coverage=cov, sources=sources)
 
 
 def _split_sentences(text):

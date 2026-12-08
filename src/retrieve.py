@@ -77,8 +77,9 @@ class Retriever:
         return self.encoder.transform([q])[0]
 
     # ------------------------------------------------------------------- main
-    def search(self, question: str, k_single: int = 16, k_multi: int = 6, pool: int = 60):
-        companies = self.detect_companies(question)
+    def search(self, question: str, k_single: int = 16, k_multi: int = 6, pool: int = 60,
+               companies: list | None = None):
+        companies = companies or self.detect_companies(question)
         qtoks = tokenize(question)
         bm25_all = self.bm25.get_scores(qtoks)
         dense_all = self.vecs @ self.embed_query(question)

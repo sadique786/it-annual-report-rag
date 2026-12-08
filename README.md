@@ -21,15 +21,34 @@ python src/ingest.py
 python src/build_index.py
 # 4. Check every chart value against its page
 python scripts/verify_metrics.py
-# 5. (optional) Use Claude for generated answers; without it the app gives extractive answers
+# 5. (optional) Pick an answer engine; without one the app gives extractive answers
+#    a) Local LLM, fully offline (no key): install Ollama from https://ollama.com, then
+ollama pull qwen2.5:7b-instruct      # ~4.7 GB; on 8 GB RAM use qwen2.5:3b-instruct and
+                                     # export OLLAMA_MODEL=qwen2.5:3b-instruct
+#    b) Claude (cloud):
 ant auth login            # or: export ANTHROPIC_API_KEY=...
+#    Choose in the app sidebar, or with RAG_LLM=auto|claude|ollama|extractive
 # 6. Launch
 streamlit run app.py
 # Evaluate retrieval, citations and refusals
 python eval/run_eval.py
 ```
 
-Command-line Q&A: `python src/answer.py "What was TCS's operating margin?"`
+Command-line Q&A: `RAG_LLM=ollama python src/answer.py "What was TCS's operating margin?"`
+
+## Features
+
+| Tab | What it does | Requirement |
+|---|---|---|
+| 📈 Dashboard | KPI tiles per company, five metrics side by side with the source page under every bar, and a derived revenue-per-employee chart that shows its formula and both source pages | Bonus |
+| 📊 Compare a metric | One metric, with the full traceability table (value, unit, FY, page, exact quote, definition notes) | R1 |
+| 💬 Ask the reports | Free-text question → answer with company, report and page citations, or "Not found in the reports." | R2 |
+| 🆚 Compare all three | Runs the same question once per company, so each column gets its own evidence, citations and refusal | Bonus |
+| Sidebar | Switch between Claude, a local LLM (Ollama) and extractive mode | Bonus |
+
+### Local LLM (Ollama)
+
+`src/llm.py` calls Ollama's REST API (`POST /api/chat` on `localhost:11434`). It uses temperature 0 so answers are repeatable, and `num_ctx` 8192 because Ollama's default context window is too small for about 16 retrieved chunks. Without that, evidence would be cut off silently. Small local models follow the "cite every sentence" rule less reliably than Claude, so the citation validator turns any uncited answer into a refusal. Expect a few more refusals and no made-up answers. Run `python eval/run_eval.py ollama` to measure it on your machine.
 
 ## How it works
 
@@ -48,7 +67,7 @@ data/metrics.csv (value, page, exact quote) ──► verify_metrics.py ──�
 | Semantic index | `src/build_index.py` | `bge-small-en-v1.5` embeddings, or LSA (TF-IDF + SVD) when offline. Matches meaning ("staff turnover" finds "attrition"). |
 | Hybrid retrieval | `src/retrieve.py` | Company-aware filtering plus Reciprocal Rank Fusion of the two rankings. |
 | Refusals | `src/answer.py` | A scope check (other companies, price targets, advice), then an evidence-coverage gate, then the LLM's NOT_FOUND, then a "no valid citation means refuse" check. |
-| Generation | `src/answer.py` | Claude answers only from numbered sources. `[S#]` markers are mapped back to company and page. |
+| Generation | `src/answer.py`, `src/llm.py` | Claude or a local Ollama model answers only from numbered sources. `[S#]` markers are mapped back to company and page. |
 | Fallback | `src/answer.py` | Without an LLM, the answer is the top-scoring sentences quoted verbatim with pages (brief, Assumption 3). |
 | Chart | `app.py`, `data/metrics.csv` | Hand-picked values, each with an exact quote that is checked by `scripts/verify_metrics.py`. |
 
@@ -65,7 +84,7 @@ data/metrics.csv (value, page, exact quote) ──► verify_metrics.py ──�
 | Metric | Result |
 |---|---|
 | Gold page found by retrieval (12 answerable questions) | 12 / 12 |
-| Gold page among cited pages (extractive mode) | 9 / 12 |
+| Gold page among cited pages (extractive mode) | 11 / 12 |
 | False refusals | 0 / 12 |
 | Correct refusals (6 unanswerable questions) | 6 / 6 |
 
@@ -87,6 +106,8 @@ Caveat: retrieval depth was tuned on this small question set, so treat these num
 4. **The first refusal gate was too lenient.** It measured question-word coverage across *all* retrieved text combined, so questions like "employees of Wipro" passed. It now uses IDF-weighted coverage within the *single best* chunk, plus explicit scope rules from the brief.
 5. **Retrieving 4 chunks per company missed the gold page for 3 of 12 questions.** Single-company questions now retrieve 16 chunks, which finds 12 of 12.
 6. **"US dollars" didn't match "US$".** The tokenizer now normalises currency words and symbols.
+7. **"What are the main risks identified by the company?" was wrongly refused for all three companies.** Filler words like "main" and "identified" counted as key terms in the coverage gate. We added them to the stop-word list. False refusals stayed at 0/12, and citation-hit rose from 9/12 to 11/12.
+8. **A Claude API key and the Ollama model download weren't available in the build sandbox.** We tested the Ollama code path against a mock server that mimics `/api/chat`, covering a cited answer, an uncited answer (refused) and NOT_FOUND (refused). Re-run the eval on a real model.
 
 ## Team contributions
 

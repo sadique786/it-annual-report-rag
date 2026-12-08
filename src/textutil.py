@@ -7,7 +7,10 @@ import re
 STOP = set("""a an the of and or to in on for by with at from as is are was were be been
 it its this that these those what which who whom how does did do has have had
 their there than then into about over under per across vs versus between
-compare comparison company companies report reports annual fy fiscal year""".split())
+compare comparison company companies report reports annual fy fiscal year
+main key major primary important identified described mentioned stated disclosed reported
+give list tell show explain summarise summarize much many any all some during were was its
+""".split())
 
 
 # Normalise the many ways reports write currencies and common synonyms so
