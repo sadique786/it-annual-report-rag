@@ -1,0 +1,251 @@
+[
+ {
+  "q": "What was Vellora's consolidated revenue from operations in fiscal 2026?",
+  "company": "Vellora",
+  "gold_pages": [
+   5,
+   7,
+   13
+  ],
+  "expected": [
+   "4,812.6",
+   "4812.6"
+  ],
+  "where": "prose+table",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "By how much did Vellora's revenue grow in fiscal 2026?",
+  "company": "Vellora",
+  "gold_pages": [
+   3,
+   7
+  ],
+  "expected": [
+   "9.6"
+  ],
+  "where": "prose",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "What was Vellora's EBITDA margin?",
+  "company": "Vellora",
+  "gold_pages": [
+   7
+  ],
+  "expected": [
+   "15.0"
+  ],
+  "where": "prose",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "Who is the Managing Director and CEO of Vellora?",
+  "company": "Vellora",
+  "gold_pages": [
+   4,
+   11
+  ],
+  "expected": [
+   "Anika Deshmane"
+  ],
+  "where": "prose+table",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "Who is the Chairperson of Vellora?",
+  "company": "Vellora",
+  "gold_pages": [
+   3,
+   11
+  ],
+  "expected": [
+   "Rohan Iyengar"
+  ],
+  "where": "prose+table",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "How many people did Vellora employ at the end of the year?",
+  "company": "Vellora",
+  "gold_pages": [
+   3,
+   9,
+   12
+  ],
+  "expected": [
+   "18,430",
+   "18430"
+  ],
+  "where": "prose+table",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "What was Vellora's voluntary attrition in fiscal 2026?",
+  "company": "Vellora",
+  "gold_pages": [
+   9
+  ],
+  "expected": [
+   "9.8"
+  ],
+  "where": "prose",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "What share of Vellora's employees are women?",
+  "company": "Vellora",
+  "gold_pages": [
+   9,
+   12
+  ],
+  "expected": [
+   "41.2"
+  ],
+  "where": "prose+table",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "What was capacity utilisation in weaving?",
+  "company": "Vellora",
+  "gold_pages": [
+   6
+  ],
+  "expected": [
+   "78"
+  ],
+  "where": "prose",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "What share of revenue came from exports?",
+  "company": "Vellora",
+  "gold_pages": [
+   4,
+   6
+  ],
+  "expected": [
+   "47"
+  ],
+  "where": "prose",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "What final dividend did the Board recommend?",
+  "company": "Vellora",
+  "gold_pages": [
+   10
+  ],
+  "expected": [
+   "6.50"
+  ],
+  "where": "prose",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "Who are the statutory auditors of Vellora?",
+  "company": "Vellora",
+  "gold_pages": [
+   10
+  ],
+  "expected": [
+   "Kestrel"
+  ],
+  "where": "prose",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "How much capital expenditure did Vellora incur?",
+  "company": "Vellora",
+  "gold_pages": [
+   4
+  ],
+  "expected": [
+   "410"
+  ],
+  "where": "prose",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "What was the earnings per share in FY 2026?",
+  "company": "Vellora",
+  "gold_pages": [
+   5
+  ],
+  "expected": [
+   "21.26"
+  ],
+  "where": "table only",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "How much did Vellora spend on CSR?",
+  "company": "Vellora",
+  "gold_pages": [
+   12
+  ],
+  "expected": [
+   "6.8"
+  ],
+  "where": "table only",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "What were Vellora's finance costs?",
+  "company": "Vellora",
+  "gold_pages": [
+   13
+  ],
+  "expected": [
+   "41.2"
+  ],
+  "where": "table only",
+  "answerable": true,
+  "split": "manufacturing"
+ },
+ {
+  "q": "What is Vellora's share price target for 2027?",
+  "company": "Vellora",
+  "answerable": false,
+  "split": "manufacturing"
+ },
+ {
+  "q": "How many employees does Wipro have?",
+  "company": "Vellora",
+  "answerable": false,
+  "split": "manufacturing"
+ },
+ {
+  "q": "What was Vellora's revenue in fiscal 2019?",
+  "company": "Vellora",
+  "answerable": false,
+  "split": "manufacturing"
+ },
+ {
+  "q": "How many patents does Vellora hold?",
+  "company": "Vellora",
+  "answerable": false,
+  "split": "manufacturing"
+ },
+ {
+  "q": "What was the CFO's salary?",
+  "company": "Vellora",
+  "answerable": false,
+  "split": "manufacturing"
+ }
+]

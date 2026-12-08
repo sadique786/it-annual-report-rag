@@ -1,0 +1,155 @@
+[
+ {
+  "q": "What was Tamarind Coast Bank's net interest margin?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   3,
+   4
+  ],
+  "expected": [
+   "3.62"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "What was the gross NPA ratio at the end of fiscal 2026?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   4,
+   5
+  ],
+  "expected": [
+   "2.14"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "What was the net NPA ratio?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   4,
+   5
+  ],
+  "expected": [
+   "0.61"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "What is the bank's CASA ratio?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   4,
+   6
+  ],
+  "expected": [
+   "38.4"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "How large are the bank's deposits?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   3,
+   6
+  ],
+  "expected": [
+   "1,68,940",
+   "168940"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "What is the capital adequacy ratio?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   4,
+   8
+  ],
+  "expected": [
+   "16.9"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "How many branches does the bank have?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   7
+  ],
+  "expected": [
+   "1,284",
+   "1284"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "What dividend did the Board recommend?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   8
+  ],
+  "expected": [
+   "4.20"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "Who is the Managing Director of Tamarind Coast Bank?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   3
+  ],
+  "expected": [
+   "Meera Lakshmanan"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "What was the bank's net interest income?",
+  "company": "Tamarind Coast Bank",
+  "gold_pages": [
+   9
+  ],
+  "expected": [
+   "6,267.8",
+   "6267.8"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "What is Tamarind Coast Bank's share price target?",
+  "company": "Tamarind Coast Bank",
+  "answerable": false,
+  "split": "sector"
+ },
+ {
+  "q": "How many credit cards did HDFC Bank issue?",
+  "company": "Tamarind Coast Bank",
+  "answerable": false,
+  "split": "sector"
+ },
+ {
+  "q": "What was the bank's NIM in fiscal 2012?",
+  "company": "Tamarind Coast Bank",
+  "answerable": false,
+  "split": "sector"
+ },
+ {
+  "q": "How many ATMs does the bank operate in Nepal?",
+  "company": "Tamarind Coast Bank",
+  "answerable": false,
+  "split": "sector"
+ }
+]

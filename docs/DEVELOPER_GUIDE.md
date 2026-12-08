@@ -142,7 +142,7 @@ Builds `BM25Okapi` over `company + text` for each chunk, then tries `SentenceTra
 ```bash
 python tests/fixtures/synthetic/make_report.py      # builds a fictional company's report + answer key
 python scripts/try_report.py tests/fixtures/synthetic/Vellora_AR_FY26.pdf \
-    --company Vellora --aliases "vellora textiles" --key tests/fixtures/synthetic/answer_key.json -v
+    --company Vellora --aliases "vellora textiles" --key tests/fixtures/synthetic/Vellora_answer_key.json -v
 python scripts/try_report.py path/to/any_report.pdf --company Acme -q "What was revenue in fiscal 2026?"
 ```
 

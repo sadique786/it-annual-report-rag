@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC XBRL instance for the fictional Vellora Textiles Limited (test data only). -->
+<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:in-capmkt="http://example.com/in-capmkt"
+            xmlns:xbrldi="http://xbrl.org/2006/xbrldi">
+  <xbrli:context id="FY26"><xbrli:entity><xbrli:identifier scheme="http://example.com">VELLORA</xbrli:identifier></xbrli:entity>
+    <xbrli:period><xbrli:startDate>2025-04-01</xbrli:startDate><xbrli:endDate>2026-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+  <xbrli:context id="FY25"><xbrli:entity><xbrli:identifier scheme="http://example.com">VELLORA</xbrli:identifier></xbrli:entity>
+    <xbrli:period><xbrli:startDate>2024-04-01</xbrli:startDate><xbrli:endDate>2025-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+  <xbrli:context id="FY26_HomeTextiles"><xbrli:entity><xbrli:identifier scheme="http://example.com">VELLORA</xbrli:identifier>
+    <xbrli:segment><xbrldi:explicitMember dimension="in-capmkt:SegmentsAxis">HomeTextiles</xbrldi:explicitMember></xbrli:segment></xbrli:entity>
+    <xbrli:period><xbrli:startDate>2025-04-01</xbrli:startDate><xbrli:endDate>2026-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+  <in-capmkt:RevenueFromOperations contextRef="FY26" unitRef="INR" decimals="-5">48126000000</in-capmkt:RevenueFromOperations>
+  <in-capmkt:RevenueFromOperations contextRef="FY25" unitRef="INR" decimals="-5">43902000000</in-capmkt:RevenueFromOperations>
+  <in-capmkt:RevenueFromOperations contextRef="FY26_HomeTextiles" unitRef="INR" decimals="-5">29100000000</in-capmkt:RevenueFromOperations>
+  <in-capmkt:ProfitLossForPeriod contextRef="FY26" unitRef="INR" decimals="-5">3189000000</in-capmkt:ProfitLossForPeriod>
+</xbrli:xbrl>

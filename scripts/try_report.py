@@ -4,7 +4,7 @@ without touching the main TCS / Infosys / HCLTech index.
     python scripts/try_report.py tests/fixtures/synthetic/Vellora_AR_FY26.pdf \
         --company Vellora --aliases "vellora,vellora textiles" \
         --title "Vellora Textiles Integrated Annual Report 2025-26" --fy FY2025-26 \
-        --key tests/fixtures/synthetic/answer_key.json
+        --key tests/fixtures/synthetic/Vellora_answer_key.json
 
     # or ask your own questions
     python scripts/try_report.py some_report.pdf --company Acme -q "What was revenue?"
@@ -34,7 +34,7 @@ ap.add_argument("--title", default=None)
 ap.add_argument("--fy", default="FY2025-26")
 ap.add_argument("--period-end", default="2026-03-31")
 ap.add_argument("--sector", default="common", help="it | banking | pharma | manufacturing | common")
-ap.add_argument("--key", help="answer key JSON (see tests/fixtures/synthetic/answer_key.json)")
+ap.add_argument("--key", help="answer key JSON (see tests/fixtures/synthetic/Vellora_answer_key.json)")
 ap.add_argument("-q", "--question", action="append", default=[])
 ap.add_argument("--backend", default="extractive", help="extractive | ollama | claude | auto")
 ap.add_argument("-v", "--verbose", action="store_true")

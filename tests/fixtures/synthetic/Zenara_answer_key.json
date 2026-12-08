@@ -1,0 +1,139 @@
+[
+ {
+  "q": "What was Zenara's revenue from operations in 2025?",
+  "company": "Zenara",
+  "gold_pages": [
+   3,
+   4
+  ],
+  "expected": [
+   "1,284.6",
+   "1284.6"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "How much did Zenara spend on R&D?",
+  "company": "Zenara",
+  "gold_pages": [
+   4,
+   5
+  ],
+  "expected": [
+   "98.7"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "What share of revenue did Zenara spend on research?",
+  "company": "Zenara",
+  "gold_pages": [
+   5
+  ],
+  "expected": [
+   "7.7"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "How many ANDAs did Zenara file in 2025?",
+  "company": "Zenara",
+  "gold_pages": [
+   6
+  ],
+  "expected": [
+   "23"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "How many cumulative ANDA approvals does Zenara have?",
+  "company": "Zenara",
+  "gold_pages": [
+   6
+  ],
+  "expected": [
+   "186"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "What was Zenara's EBITDA margin?",
+  "company": "Zenara",
+  "gold_pages": [
+   3,
+   4
+  ],
+  "expected": [
+   "22.4"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "How many people did Zenara employ?",
+  "company": "Zenara",
+  "gold_pages": [
+   7
+  ],
+  "expected": [
+   "9,870",
+   "9870"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "Who is Zenara's Chief Executive Officer?",
+  "company": "Zenara",
+  "gold_pages": [
+   3
+  ],
+  "expected": [
+   "Ishaan Varkey"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "What share of revenue came from North America?",
+  "company": "Zenara",
+  "gold_pages": [
+   6
+  ],
+  "expected": [
+   "46"
+  ],
+  "answerable": true,
+  "split": "sector"
+ },
+ {
+  "q": "What is Zenara's share price?",
+  "company": "Zenara",
+  "answerable": false,
+  "split": "sector"
+ },
+ {
+  "q": "How many ANDAs did Sun Pharma file?",
+  "company": "Zenara",
+  "answerable": false,
+  "split": "sector"
+ },
+ {
+  "q": "What was Zenara's revenue in 2015?",
+  "company": "Zenara",
+  "answerable": false,
+  "split": "sector"
+ },
+ {
+  "q": "How many patients took part in Zenara's oncology trials?",
+  "company": "Zenara",
+  "answerable": false,
+  "split": "sector"
+ }
+]

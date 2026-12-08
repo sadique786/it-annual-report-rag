@@ -11,7 +11,7 @@ What the PDF exercises
   - the rupee sign, Indian digit grouping (₹4,812.6 crore, 18,430)
   - facts in prose AND facts only in tables (financial highlights, P&L, BRSR)
   - sector words the IT thesaurus doesn't know (capacity utilisation, EBITDA)
-  - unanswerable questions (answer_key.json, "answerable": false)
+  - unanswerable questions (Vellora_answer_key.json, "answerable": false)
 
 Run:  python tests/fixtures/synthetic/make_report.py
 Author: Sadique
@@ -30,7 +30,7 @@ from reportlab.platypus import (PageBreak, Paragraph, SimpleDocTemplate, Spacer,
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "Vellora_AR_FY26.pdf"
-KEY = HERE / "answer_key.json"
+KEY = HERE / "Vellora_answer_key.json"
 
 # DejaVu has the ₹ glyph; fall back to Helvetica (and "Rs.") if it's missing
 FONT, BOLD, RS = "Helvetica", "Helvetica-Bold", "Rs. "

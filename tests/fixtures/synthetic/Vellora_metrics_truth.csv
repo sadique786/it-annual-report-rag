@@ -1,0 +1,12 @@
+company,metric_id,value,period,page
+Vellora,revenue,4812.6,2026,7
+Vellora,revenue,4390.2,2025,5
+Vellora,revenue_growth,9.6,2026,7
+Vellora,pat,318.9,2026,7
+Vellora,eps,21.26,2026,5
+Vellora,employees,18430,2026,9
+Vellora,dividend_per_share,6.5,2026,10
+Vellora,ebitda_margin,15.0,2026,7
+Vellora,capacity_utilisation,86,2026,6
+Vellora,capex,410,2026,4
+Vellora,export_share,47,2026,6

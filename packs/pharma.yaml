@@ -17,7 +17,7 @@ metrics:
     name: R&D as % of revenue
     kind: percent
     query: r&d expenditure as a percentage of revenue
-    match: '(?:\br ?& ?d\b|\bresearch and development\b).*(?:% of|per cent of|of (?:revenue|sales))'
+    match: '(?:\br ?& ?d\b|\bresearch and development\b).{0,80}?(?:% of|per cent of|of (?:revenue|sales))'
   - id: anda_filings
     name: ANDA filings (US generics)
     kind: count

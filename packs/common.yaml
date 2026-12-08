@@ -38,7 +38,7 @@ metrics:
     name: Revenue growth
     kind: percent
     query: revenue growth over the previous year
-    match: '\brevenue\b.*\b(?:gr[eo]w|growth|increase)|\b(?:gr[eo]w|growth)\b.*\brevenue'
+    match: '\brevenue\b.{0,80}?\b(?:gr[eo]w|growth|increase)|\b(?:gr[eo]w|growth)\b.{0,80}?\brevenue'
     exclude: '\bconstant currency\b|\bcagr\b|\bsegment\b'
   - id: pat
     name: Profit after tax
@@ -58,9 +58,10 @@ metrics:
     kind: count
     query: total number of employees headcount at year end
     match: '\bemploy(?:ees|ed)\b|\bheadcount\b|\bworkforce\b'
-    exclude: '\btrained\b|\bhired\b|\bjoined\b|\bper employee\b|\bwomen\b|\bfemale\b|%'
+    exclude: '\btrained\b|\bhired\b|\bjoined\b|\bper employee\b|\bwomen\b|\bfemale\b|%|\bbenefits?\b|\bexpense\b|\bstock\b|\bwelfare\b'
+    min: 100
   - id: dividend_per_share
     name: Dividend per share
     kind: per_share
     query: final dividend per equity share recommended
-    match: '\bdividend\b.*\bper (?:equity )?share\b|\bper (?:equity )?share\b.*\bdividend\b'
+    match: '\bdividend\b.{0,80}?\bper (?:equity )?share\b|\bper (?:equity )?share\b.{0,80}?\bdividend\b'

@@ -10,7 +10,7 @@ metrics:
     name: Operating margin
     kind: percent
     query: operating margin for the year
-    match: '\boperating margin\b|\bebit margin\b|\bebit\*? (?:was|at)\b.*% of revenue'
+    match: '\boperating margin\b|\bebit margin\b|\bebit\*? (?:was|at)\b.{0,80}?% of revenue'
     exclude: '\bebitda\b|\bconstant currency\b'
     definition_varies: true
     definition: "Operating income / EBIT over revenue; companies differ on one-time items, so check each note."

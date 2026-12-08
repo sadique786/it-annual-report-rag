@@ -30,4 +30,4 @@ metrics:
     name: Exports (% of revenue)
     kind: percent
     query: exports share of revenue from operations
-    match: '\bexports?\b.*(?:% of|of revenue)|\bexports? (?:were|was|accounted)'
+    match: '\bexports?\b.{0,80}?(?:% of|of revenue)|\bexports? (?:were|was|accounted)'

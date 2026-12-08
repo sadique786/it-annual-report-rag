@@ -1,0 +1,40 @@
+# Synthetic multi-sector corpus: three FICTIONAL companies in three sectors,
+# used to test that the pipeline generalises. All names and figures are invented.
+#   RAG_CORPUS=synthetic python src/ingest.py && RAG_CORPUS=synthetic python src/build_index.py
+name: Synthetic multi-sector test corpus (fictional companies)
+data_dir: data/corpora/synthetic
+reports_dir: tests/fixtures/synthetic
+target_currency: INR
+fx:
+  USD_INR: {rate: 85.0, date: 2025-12-31, source: "illustrative rate for this synthetic test only"}
+reports:
+  - company: Vellora
+    legal_name: Vellora Textiles Limited
+    aliases: [vellora textiles]
+    sector: manufacturing
+    fiscal_year: FY2025-26
+    period_end: 2026-03-31
+    basis: consolidated
+    currency: INR
+    file: Vellora_AR_FY26.pdf
+    title: Vellora Textiles Integrated Annual Report 2025-26
+  - company: Tamarind Coast Bank
+    legal_name: Tamarind Coast Bank Limited
+    aliases: [tamarind coast, tamarind]
+    sector: banking
+    fiscal_year: FY2025-26
+    period_end: 2026-03-31
+    basis: standalone
+    currency: INR
+    file: TamarindCoast_AR_FY26.pdf
+    title: Tamarind Coast Bank Annual Report 2025-26
+  - company: Zenara
+    legal_name: Zenara Lifesciences Limited
+    aliases: [zenara lifesciences]
+    sector: pharma
+    fiscal_year: CY2025
+    period_end: 2025-12-31
+    basis: consolidated
+    currency: USD
+    file: Zenara_AR_CY25.pdf
+    title: Zenara Lifesciences Annual Report 2025

@@ -32,7 +32,9 @@ import llm  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("backend", nargs="?", default=None)
-ap.add_argument("--split", default="all", choices=["dev", "test", "holdout", "all"])
+ap.add_argument("--split", default="all", help="dev | test | holdout | all, or a sector name for eval/sectors/*.json")
+ap.add_argument("--questions", default=str(Path(__file__).parent / "questions.json"),
+                help="question file; use eval/sectors/<sector>.json with RAG_CORPUS=synthetic")
 ap.add_argument("-v", "--verbose", action="store_true")
 args = ap.parse_args()
 backend = llm.resolve_backend(args.backend)
@@ -43,12 +45,12 @@ def norm(s):
     return s.lower().replace(",", "").replace(" ", "")
 
 
-qs = [q for q in json.load(open(Path(__file__).parent / "questions.json"))
-      if args.split == "all" or q["split"] == args.split]
+qs = [q for q in json.load(open(args.questions))
+      if args.split == "all" or q.get("split", "all") == args.split]
 stats = {}
 t0 = time.time()
 for item in qs:
-    s = stats.setdefault(item["split"], {k: 0 for k in
+    s = stats.setdefault(item.get("split", "all"), {k: 0 for k in
                          ["ans", "ret", "cite", "correct", "false_ref", "un", "ref_ok"]})
     a = answer(item["q"], backend=backend)
     if item["answerable"]:
@@ -59,11 +61,11 @@ for item in qs:
         corr = not a.refused and any(norm(e) in norm(a.text) for e in item["expected"])
         s["ret"] += ret; s["cite"] += cite; s["correct"] += corr; s["false_ref"] += a.refused
         tag = "OK  " if corr and cite else ("REF!" if a.refused else "MISS")
-        print(f"[{item['split']}] {tag} {item['q'][:66]:66} cites={[c['page'] for c in a.citations]}")
+        print(f"[{item.get('split', 'all')}] {tag} {item['q'][:66]:66} cites={[c['page'] for c in a.citations]}")
     else:
         s["un"] += 1
         s["ref_ok"] += a.refused
-        print(f"[{item['split']}] {'OK  ' if a.refused else 'FAIL'} {item['q'][:66]:66} "
+        print(f"[{item.get('split', 'all')}] {'OK  ' if a.refused else 'FAIL'} {item['q'][:66]:66} "
               f"{'refused' if a.refused else 'ANSWERED'}")
     if args.verbose:
         print("      ", a.text[:300].replace("\n", " "))
